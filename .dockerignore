@@ -1,0 +1,7 @@
+.env
+*.db
+screenshots/
+.claude/
+__pycache__/
+env.example.txt
+deploy/

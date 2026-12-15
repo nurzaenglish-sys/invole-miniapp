@@ -1,0 +1,29 @@
+# Render Blueprint: New → Blueprint → choose this repository → fill in BOT_TOKEN (and GEMINI_API_KEY) → Apply
+services:
+  - type: web
+    name: invole-bot
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m bot.main
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: BOT_TOKEN          # from @BotFather (entered in the Render dashboard, never in the repo)
+        sync: false
+      - key: GEMINI_API_KEY     # free AI key from https://aistudio.google.com/apikey (optional)
+        sync: false
+      - key: TIMEZONE
+        value: Asia/Tashkent
+      - key: USE_WEBHOOK
+        value: "1"
+    # Paid plan only: keep the database across restarts and deploys
+    # plan: starter
+    # disk:
+    #   name: data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # and add env var DB_PATH=/var/data/invole.db

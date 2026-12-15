@@ -1,0 +1,1552 @@
+{
+ "A1": [
+  {
+   "w": "family",
+   "ipa": "/ˈfæm.əl.i/",
+   "pos": "noun",
+   "ru": "семья",
+   "ky": "үй-бүлө",
+   "def": "A group of people who are related, such as parents and children.",
+   "ex": "My family lives in a big city.",
+   "syn": [
+    "relatives",
+    "household"
+   ]
+  },
+  {
+   "w": "breakfast",
+   "ipa": "/ˈbrek.fəst/",
+   "pos": "noun",
+   "ru": "завтрак",
+   "ky": "эртең мененки тамак",
+   "def": "The first meal of the day, eaten in the morning.",
+   "ex": "I eat eggs for breakfast.",
+   "syn": [
+    "morning meal"
+   ]
+  },
+  {
+   "w": "friend",
+   "ipa": "/frend/",
+   "pos": "noun",
+   "ru": "друг",
+   "ky": "дос",
+   "def": "A person you know well and like.",
+   "ex": "She is my best friend.",
+   "syn": [
+    "mate",
+    "buddy"
+   ]
+  },
+  {
+   "w": "ticket",
+   "ipa": "/ˈtɪk.ɪt/",
+   "pos": "noun",
+   "ru": "билет",
+   "ky": "билет",
+   "def": "A piece of paper that shows you have paid to travel or enter a place.",
+   "ex": "I bought a train ticket.",
+   "syn": [
+    "pass"
+   ]
+  },
+  {
+   "w": "happy",
+   "ipa": "/ˈhæp.i/",
+   "pos": "adjective",
+   "ru": "счастливый",
+   "ky": "бактылуу, кубанычтуу",
+   "def": "Feeling pleased and glad.",
+   "ex": "I am happy to see you.",
+   "syn": [
+    "glad",
+    "cheerful"
+   ]
+  },
+  {
+   "w": "cheap",
+   "ipa": "/tʃiːp/",
+   "pos": "adjective",
+   "ru": "дешёвый",
+   "ky": "арзан",
+   "def": "Costing little money.",
+   "ex": "This bag is very cheap.",
+   "syn": [
+    "inexpensive"
+   ]
+  },
+  {
+   "w": "learn",
+   "ipa": "/lɜːn/",
+   "pos": "verb",
+   "ru": "учить, изучать",
+   "ky": "үйрөнүү",
+   "def": "To get knowledge or a skill by studying or practice.",
+   "ex": "I learn English every day.",
+   "syn": [
+    "study"
+   ]
+  },
+  {
+   "w": "weather",
+   "ipa": "/ˈweð.ər/",
+   "pos": "noun",
+   "ru": "погода",
+   "ky": "аба ырайы",
+   "def": "The conditions in the air: sun, rain, wind, etc.",
+   "ex": "The weather is nice today.",
+   "syn": [
+    "climate"
+   ]
+  },
+  {
+   "w": "job",
+   "ipa": "/dʒɒb/",
+   "pos": "noun",
+   "ru": "работа",
+   "ky": "жумуш",
+   "def": "The regular work that a person does to earn money.",
+   "ex": "My father has a new job.",
+   "syn": [
+    "work",
+    "occupation"
+   ]
+  },
+  {
+   "w": "watch",
+   "ipa": "/wɒtʃ/",
+   "pos": "verb",
+   "ru": "смотреть",
+   "ky": "көрүү",
+   "def": "To look at something for a period of time.",
+   "ex": "We watch films on Friday.",
+   "syn": [
+    "view",
+    "look at"
+   ]
+  },
+  {
+   "w": "teacher",
+   "ipa": "/ˈtiː.tʃər/",
+   "pos": "noun",
+   "ru": "учитель",
+   "ky": "мугалим",
+   "def": "A person whose job is to teach.",
+   "ex": "Our teacher is very kind.",
+   "syn": [
+    "tutor",
+    "instructor"
+   ]
+  },
+  {
+   "w": "busy",
+   "ipa": "/ˈbɪz.i/",
+   "pos": "adjective",
+   "ru": "занятой",
+   "ky": "бош эмес",
+   "def": "Having a lot of things to do.",
+   "ex": "I am busy on Monday.",
+   "syn": [
+    "occupied"
+   ]
+  },
+  {
+   "w": "kitchen",
+   "ipa": "/ˈkɪtʃ.ən/",
+   "pos": "noun",
+   "ru": "кухня",
+   "ky": "ашкана",
+   "def": "The room where food is cooked.",
+   "ex": "My mother is in the kitchen.",
+   "syn": [
+    "cookroom"
+   ]
+  },
+  {
+   "w": "buy",
+   "ipa": "/baɪ/",
+   "pos": "verb",
+   "ru": "покупать",
+   "ky": "сатып алуу",
+   "def": "To get something by paying money for it.",
+   "ex": "I want to buy a new phone.",
+   "syn": [
+    "purchase"
+   ]
+  },
+  {
+   "w": "tired",
+   "ipa": "/taɪəd/",
+   "pos": "adjective",
+   "ru": "уставший",
+   "ky": "чарчаган",
+   "def": "Feeling that you need to rest or sleep.",
+   "ex": "I am very tired after work.",
+   "syn": [
+    "exhausted",
+    "sleepy"
+   ]
+  },
+  {
+   "w": "street",
+   "ipa": "/striːt/",
+   "pos": "noun",
+   "ru": "улица",
+   "ky": "көчө",
+   "def": "A road in a town with houses or shops.",
+   "ex": "I live on a quiet street.",
+   "syn": [
+    "road"
+   ]
+  },
+  {
+   "w": "speak",
+   "ipa": "/spiːk/",
+   "pos": "verb",
+   "ru": "говорить",
+   "ky": "сүйлөө",
+   "def": "To say words; to use a language.",
+   "ex": "Do you speak English?",
+   "syn": [
+    "talk"
+   ]
+  },
+  {
+   "w": "hungry",
+   "ipa": "/ˈhʌŋ.ɡri/",
+   "pos": "adjective",
+   "ru": "голодный",
+   "ky": "ачка",
+   "def": "Wanting or needing food.",
+   "ex": "Are you hungry? Let's eat.",
+   "syn": [
+    "starving"
+   ]
+  },
+  {
+   "w": "morning",
+   "ipa": "/ˈmɔː.nɪŋ/",
+   "pos": "noun",
+   "ru": "утро",
+   "ky": "эртең менен",
+   "def": "The early part of the day, before noon.",
+   "ex": "I study English every morning.",
+   "syn": [
+    "dawn"
+   ]
+  },
+  {
+   "w": "help",
+   "ipa": "/help/",
+   "pos": "verb",
+   "ru": "помогать",
+   "ky": "жардам берүү",
+   "def": "To make it easier for someone to do something.",
+   "ex": "Can you help me, please?",
+   "syn": [
+    "assist",
+    "support"
+   ]
+  }
+ ],
+ "A2": [
+  {
+   "w": "journey",
+   "ipa": "/ˈdʒɜː.ni/",
+   "pos": "noun",
+   "ru": "поездка, путешествие",
+   "ky": "сапар",
+   "def": "The act of travelling from one place to another.",
+   "ex": "The journey to the mountains took four hours.",
+   "syn": [
+    "trip",
+    "voyage"
+   ]
+  },
+  {
+   "w": "borrow",
+   "ipa": "/ˈbɒr.əʊ/",
+   "pos": "verb",
+   "ru": "одолжить, занять",
+   "ky": "карызга алуу",
+   "def": "To take something from someone and promise to give it back.",
+   "ex": "Can I borrow your pen?",
+   "syn": [
+    "take on loan"
+   ]
+  },
+  {
+   "w": "advice",
+   "ipa": "/ədˈvaɪs/",
+   "pos": "noun",
+   "ru": "совет",
+   "ky": "кеңеш",
+   "def": "An opinion about what someone should do.",
+   "ex": "My teacher gave me good advice.",
+   "syn": [
+    "recommendation",
+    "tip"
+   ]
+  },
+  {
+   "w": "improve",
+   "ipa": "/ɪmˈpruːv/",
+   "pos": "verb",
+   "ru": "улучшать",
+   "ky": "жакшыртуу",
+   "def": "To make something better.",
+   "ex": "I want to improve my speaking.",
+   "syn": [
+    "develop",
+    "enhance"
+   ]
+  },
+  {
+   "w": "interview",
+   "ipa": "/ˈɪn.tə.vjuː/",
+   "pos": "noun",
+   "ru": "собеседование",
+   "ky": "маек (интервью)",
+   "def": "A meeting where someone is asked questions, e.g. for a job.",
+   "ex": "I have a job interview tomorrow.",
+   "syn": [
+    "meeting"
+   ]
+  },
+  {
+   "w": "luggage",
+   "ipa": "/ˈlʌɡ.ɪdʒ/",
+   "pos": "noun",
+   "ru": "багаж",
+   "ky": "жүк, багаж",
+   "def": "The bags and cases you take when travelling.",
+   "ex": "My luggage is too heavy.",
+   "syn": [
+    "baggage"
+   ]
+  },
+  {
+   "w": "afraid",
+   "ipa": "/əˈfreɪd/",
+   "pos": "adjective",
+   "ru": "испуганный, боящийся",
+   "ky": "корккон",
+   "def": "Feeling fear or worry.",
+   "ex": "Don't be afraid to speak.",
+   "syn": [
+    "scared",
+    "frightened"
+   ]
+  },
+  {
+   "w": "subject",
+   "ipa": "/ˈsʌb.dʒekt/",
+   "pos": "noun",
+   "ru": "предмет, тема",
+   "ky": "сабак, тема",
+   "def": "An area of knowledge studied in school.",
+   "ex": "Maths is my favourite subject.",
+   "syn": [
+    "topic",
+    "discipline"
+   ]
+  },
+  {
+   "w": "recommend",
+   "ipa": "/ˌrek.əˈmend/",
+   "pos": "verb",
+   "ru": "рекомендовать",
+   "ky": "сунуштоо",
+   "def": "To suggest that something is good.",
+   "ex": "Can you recommend a good book?",
+   "syn": [
+    "suggest",
+    "advise"
+   ]
+  },
+  {
+   "w": "salary",
+   "ipa": "/ˈsæl.ər.i/",
+   "pos": "noun",
+   "ru": "зарплата",
+   "ky": "айлык акы",
+   "def": "Money you receive for your work, usually every month.",
+   "ex": "Her salary is quite high.",
+   "syn": [
+    "wage",
+    "pay"
+   ]
+  },
+  {
+   "w": "series",
+   "ipa": "/ˈsɪə.riːz/",
+   "pos": "noun",
+   "ru": "сериал, серия",
+   "ky": "сериал",
+   "def": "A set of TV programmes with the same characters.",
+   "ex": "I'm watching a new series on Netflix.",
+   "syn": [
+    "show"
+   ]
+  },
+  {
+   "w": "explain",
+   "ipa": "/ɪkˈspleɪn/",
+   "pos": "verb",
+   "ru": "объяснять",
+   "ky": "түшүндүрүү",
+   "def": "To make something clear and easy to understand.",
+   "ex": "Please explain this rule again.",
+   "syn": [
+    "clarify",
+    "describe"
+   ]
+  },
+  {
+   "w": "arrive",
+   "ipa": "/əˈraɪv/",
+   "pos": "verb",
+   "ru": "прибывать",
+   "ky": "келүү, жетүү",
+   "def": "To reach a place at the end of a journey.",
+   "ex": "Our plane arrives at 6 p.m.",
+   "syn": [
+    "reach",
+    "come"
+   ]
+  },
+  {
+   "w": "neighbour",
+   "ipa": "/ˈneɪ.bər/",
+   "pos": "noun",
+   "ru": "сосед",
+   "ky": "кошуна",
+   "def": "A person who lives next to or near you.",
+   "ex": "Our neighbours are very friendly.",
+   "syn": [
+    "resident nearby"
+   ]
+  },
+  {
+   "w": "decide",
+   "ipa": "/dɪˈsaɪd/",
+   "pos": "verb",
+   "ru": "решать",
+   "ky": "чечүү",
+   "def": "To choose something after thinking about it.",
+   "ex": "I decided to learn English.",
+   "syn": [
+    "choose",
+    "determine"
+   ]
+  },
+  {
+   "w": "expensive",
+   "ipa": "/ɪkˈspen.sɪv/",
+   "pos": "adjective",
+   "ru": "дорогой",
+   "ky": "кымбат",
+   "def": "Costing a lot of money.",
+   "ex": "Hotels in London are expensive.",
+   "syn": [
+    "costly",
+    "pricey"
+   ]
+  },
+  {
+   "w": "colleague",
+   "ipa": "/ˈkɒl.iːɡ/",
+   "pos": "noun",
+   "ru": "коллега",
+   "ky": "кесиптеш",
+   "def": "A person you work with.",
+   "ex": "My colleagues helped me on my first day.",
+   "syn": [
+    "co-worker"
+   ]
+  },
+  {
+   "w": "remember",
+   "ipa": "/rɪˈmem.bər/",
+   "pos": "verb",
+   "ru": "помнить",
+   "ky": "эстөө",
+   "def": "To keep something in your mind.",
+   "ex": "I can't remember his name.",
+   "syn": [
+    "recall",
+    "recollect"
+   ]
+  },
+  {
+   "w": "health",
+   "ipa": "/helθ/",
+   "pos": "noun",
+   "ru": "здоровье",
+   "ky": "ден соолук",
+   "def": "The condition of your body and mind.",
+   "ex": "Sport is good for your health.",
+   "syn": [
+    "wellbeing",
+    "fitness"
+   ]
+  },
+  {
+   "w": "bored",
+   "ipa": "/bɔːd/",
+   "pos": "adjective",
+   "ru": "скучающий",
+   "ky": "зериккен",
+   "def": "Tired and unhappy because nothing is interesting.",
+   "ex": "I was bored, so I watched a film.",
+   "syn": [
+    "uninterested"
+   ]
+  }
+ ],
+ "B1": [
+  {
+   "w": "achieve",
+   "ipa": "/əˈtʃiːv/",
+   "pos": "verb",
+   "ru": "достигать",
+   "ky": "жетишүү",
+   "def": "To succeed in doing something after a lot of effort.",
+   "ex": "She achieved a band 7 in IELTS.",
+   "syn": [
+    "accomplish",
+    "reach"
+   ]
+  },
+  {
+   "w": "opportunity",
+   "ipa": "/ˌɒp.əˈtʃuː.nə.ti/",
+   "pos": "noun",
+   "ru": "возможность",
+   "ky": "мүмкүнчүлүк",
+   "def": "A chance to do something good.",
+   "ex": "Studying abroad is a great opportunity.",
+   "syn": [
+    "chance",
+    "possibility"
+   ]
+  },
+  {
+   "w": "confident",
+   "ipa": "/ˈkɒn.fɪ.dənt/",
+   "pos": "adjective",
+   "ru": "уверенный",
+   "ky": "өзүнө ишенген",
+   "def": "Feeling sure about your own abilities.",
+   "ex": "I feel more confident when I speak English now.",
+   "syn": [
+    "self-assured",
+    "sure"
+   ]
+  },
+  {
+   "w": "experience",
+   "ipa": "/ɪkˈspɪə.ri.əns/",
+   "pos": "noun",
+   "ru": "опыт",
+   "ky": "тажрыйба",
+   "def": "Knowledge or skill you get from doing something.",
+   "ex": "Do you have any work experience?",
+   "syn": [
+    "practice",
+    "background"
+   ]
+  },
+  {
+   "w": "destination",
+   "ipa": "/ˌdes.tɪˈneɪ.ʃən/",
+   "pos": "noun",
+   "ru": "пункт назначения",
+   "ky": "бара турган жер",
+   "def": "The place where someone is going.",
+   "ex": "Rome is a popular tourist destination.",
+   "syn": [
+    "goal",
+    "target"
+   ]
+  },
+  {
+   "w": "however",
+   "ipa": "/ˌhaʊˈev.ər/",
+   "pos": "adverb",
+   "ru": "однако",
+   "ky": "бирок",
+   "def": "Used to add a contrasting idea.",
+   "ex": "The test was hard. However, I passed it.",
+   "syn": [
+    "but",
+    "nevertheless"
+   ]
+  },
+  {
+   "w": "environment",
+   "ipa": "/ɪnˈvaɪ.rən.mənt/",
+   "pos": "noun",
+   "ru": "окружающая среда",
+   "ky": "айлана-чөйрө",
+   "def": "The natural world: air, water, land, plants and animals.",
+   "ex": "We must protect the environment.",
+   "syn": [
+    "nature",
+    "surroundings"
+   ]
+  },
+  {
+   "w": "deadline",
+   "ipa": "/ˈded.laɪn/",
+   "pos": "noun",
+   "ru": "крайний срок",
+   "ky": "акыркы мөөнөт",
+   "def": "A time by which something must be finished.",
+   "ex": "The deadline for the essay is Friday.",
+   "syn": [
+    "time limit",
+    "due date"
+   ]
+  },
+  {
+   "w": "plot",
+   "ipa": "/plɒt/",
+   "pos": "noun",
+   "ru": "сюжет",
+   "ky": "сюжет",
+   "def": "The series of events that form the story of a book or film.",
+   "ex": "The plot of this film is very exciting.",
+   "syn": [
+    "storyline"
+   ]
+  },
+  {
+   "w": "affect",
+   "ipa": "/əˈfekt/",
+   "pos": "verb",
+   "ru": "влиять",
+   "ky": "таасир этүү",
+   "def": "To have an influence on someone or something.",
+   "ex": "Lack of sleep affects your memory.",
+   "syn": [
+    "influence",
+    "impact"
+   ]
+  },
+  {
+   "w": "apply",
+   "ipa": "/əˈplaɪ/",
+   "pos": "verb",
+   "ru": "подавать заявку",
+   "ky": "арыз берүү",
+   "def": "To make a formal request for a job, university place, etc.",
+   "ex": "I applied to three universities.",
+   "syn": [
+    "submit",
+    "request"
+   ]
+  },
+  {
+   "w": "habit",
+   "ipa": "/ˈhæb.ɪt/",
+   "pos": "noun",
+   "ru": "привычка",
+   "ky": "адат",
+   "def": "Something you do regularly, often without thinking.",
+   "ex": "Reading every day is a good habit.",
+   "syn": [
+    "routine",
+    "custom"
+   ]
+  },
+  {
+   "w": "attitude",
+   "ipa": "/ˈæt.ɪ.tʃuːd/",
+   "pos": "noun",
+   "ru": "отношение",
+   "ky": "мамиле",
+   "def": "The way you think and feel about something.",
+   "ex": "She has a positive attitude to learning.",
+   "syn": [
+    "outlook",
+    "mindset"
+   ]
+  },
+  {
+   "w": "suggest",
+   "ipa": "/səˈdʒest/",
+   "pos": "verb",
+   "ru": "предлагать",
+   "ky": "сунуш кылуу",
+   "def": "To give an idea for someone to consider.",
+   "ex": "I suggest we start early.",
+   "syn": [
+    "propose",
+    "recommend"
+   ]
+  },
+  {
+   "w": "accommodation",
+   "ipa": "/əˌkɒm.əˈdeɪ.ʃən/",
+   "pos": "noun",
+   "ru": "жильё",
+   "ky": "турак жай",
+   "def": "A place to live or stay.",
+   "ex": "The university offers cheap accommodation.",
+   "syn": [
+    "housing",
+    "lodging"
+   ]
+  },
+  {
+   "w": "manage",
+   "ipa": "/ˈmæn.ɪdʒ/",
+   "pos": "verb",
+   "ru": "справляться; управлять",
+   "ky": "башкаруу; үлгүрүү",
+   "def": "To succeed in doing something difficult; to control.",
+   "ex": "I managed to finish the essay on time.",
+   "syn": [
+    "cope",
+    "run"
+   ]
+  },
+  {
+   "w": "audience",
+   "ipa": "/ˈɔː.di.əns/",
+   "pos": "noun",
+   "ru": "зрители, аудитория",
+   "ky": "көрүүчүлөр, угуучулар",
+   "def": "The people watching or listening to something.",
+   "ex": "The audience loved the film.",
+   "syn": [
+    "viewers",
+    "listeners"
+   ]
+  },
+  {
+   "w": "patient",
+   "ipa": "/ˈpeɪ.ʃənt/",
+   "pos": "adjective",
+   "ru": "терпеливый",
+   "ky": "сабырдуу",
+   "def": "Able to wait calmly without getting angry.",
+   "ex": "Be patient — fluency takes time.",
+   "syn": [
+    "tolerant",
+    "calm"
+   ]
+  },
+  {
+   "w": "consider",
+   "ipa": "/kənˈsɪd.ər/",
+   "pos": "verb",
+   "ru": "рассматривать, обдумывать",
+   "ky": "ойлонуу, карап чыгуу",
+   "def": "To think carefully about something.",
+   "ex": "I'm considering studying in Korea.",
+   "syn": [
+    "think about",
+    "weigh"
+   ]
+  },
+  {
+   "w": "curious",
+   "ipa": "/ˈkjʊə.ri.əs/",
+   "pos": "adjective",
+   "ru": "любопытный",
+   "ky": "кызыкчыл",
+   "def": "Wanting to know or learn about something.",
+   "ex": "Children are naturally curious.",
+   "syn": [
+    "inquisitive",
+    "interested"
+   ]
+  }
+ ],
+ "B2": [
+  {
+   "w": "significant",
+   "ipa": "/sɪɡˈnɪf.ɪ.kənt/",
+   "pos": "adjective",
+   "ru": "значительный",
+   "ky": "маанилүү, олуттуу",
+   "def": "Large or important enough to have an effect.",
+   "ex": "There was a significant increase in prices.",
+   "syn": [
+    "considerable",
+    "notable"
+   ]
+  },
+  {
+   "w": "consequence",
+   "ipa": "/ˈkɒn.sɪ.kwəns/",
+   "pos": "noun",
+   "ru": "последствие",
+   "ky": "кесепет",
+   "def": "A result of an action or situation, often a bad one.",
+   "ex": "Pollution has serious consequences for health.",
+   "syn": [
+    "result",
+    "outcome"
+   ]
+  },
+  {
+   "w": "negotiate",
+   "ipa": "/nəˈɡəʊ.ʃi.eɪt/",
+   "pos": "verb",
+   "ru": "вести переговоры",
+   "ky": "сүйлөшүү жүргүзүү",
+   "def": "To discuss something to reach an agreement.",
+   "ex": "She negotiated a higher salary.",
+   "syn": [
+    "bargain",
+    "discuss terms"
+   ]
+  },
+  {
+   "w": "fluent",
+   "ipa": "/ˈfluː.ənt/",
+   "pos": "adjective",
+   "ru": "свободный, беглый",
+   "ky": "эркин (сүйлөгөн)",
+   "def": "Able to speak a language easily and well.",
+   "ex": "He is fluent in three languages.",
+   "syn": [
+    "articulate",
+    "eloquent"
+   ]
+  },
+  {
+   "w": "approach",
+   "ipa": "/əˈprəʊtʃ/",
+   "pos": "noun",
+   "ru": "подход",
+   "ky": "ыкма, мамиле",
+   "def": "A way of dealing with something.",
+   "ex": "We need a new approach to this problem.",
+   "syn": [
+    "method",
+    "way"
+   ]
+  },
+  {
+   "w": "acquire",
+   "ipa": "/əˈkwaɪər/",
+   "pos": "verb",
+   "ru": "приобретать",
+   "ky": "ээ болуу, өздөштүрүү",
+   "def": "To get or gain something, e.g. knowledge or skill.",
+   "ex": "Children acquire languages quickly.",
+   "syn": [
+    "gain",
+    "obtain"
+   ]
+  },
+  {
+   "w": "reliable",
+   "ipa": "/rɪˈlaɪ.ə.bəl/",
+   "pos": "adjective",
+   "ru": "надёжный",
+   "ky": "ишенимдүү",
+   "def": "Able to be trusted.",
+   "ex": "Wikipedia is not always a reliable source.",
+   "syn": [
+    "dependable",
+    "trustworthy"
+   ]
+  },
+  {
+   "w": "itinerary",
+   "ipa": "/aɪˈtɪn.ər.ər.i/",
+   "pos": "noun",
+   "ru": "маршрут",
+   "ky": "маршрут",
+   "def": "A detailed plan of a journey.",
+   "ex": "Our itinerary includes Paris and Rome.",
+   "syn": [
+    "route",
+    "schedule"
+   ]
+  },
+  {
+   "w": "emphasize",
+   "ipa": "/ˈem.fə.saɪz/",
+   "pos": "verb",
+   "ru": "подчёркивать",
+   "ky": "баса белгилөө",
+   "def": "To show that something is especially important.",
+   "ex": "The report emphasizes the need for change.",
+   "syn": [
+    "stress",
+    "highlight"
+   ]
+  },
+  {
+   "w": "thrilling",
+   "ipa": "/ˈθrɪl.ɪŋ/",
+   "pos": "adjective",
+   "ru": "захватывающий",
+   "ky": "толкундандыруучу",
+   "def": "Extremely exciting.",
+   "ex": "It was a thrilling ending to the series.",
+   "syn": [
+    "exciting",
+    "gripping"
+   ]
+  },
+  {
+   "w": "contribute",
+   "ipa": "/kənˈtrɪb.juːt/",
+   "pos": "verb",
+   "ru": "вносить вклад",
+   "ky": "салым кошуу",
+   "def": "To give something to help achieve a result.",
+   "ex": "Everyone contributed to the project.",
+   "syn": [
+    "donate",
+    "add"
+   ]
+  },
+  {
+   "w": "assess",
+   "ipa": "/əˈses/",
+   "pos": "verb",
+   "ru": "оценивать",
+   "ky": "баалоо",
+   "def": "To judge the quality or value of something.",
+   "ex": "Examiners assess your fluency and accuracy.",
+   "syn": [
+    "evaluate",
+    "judge"
+   ]
+  },
+  {
+   "w": "inevitable",
+   "ipa": "/ɪˈnev.ɪ.tə.bəl/",
+   "pos": "adjective",
+   "ru": "неизбежный",
+   "ky": "сөзсүз боло турган",
+   "def": "Certain to happen and impossible to avoid.",
+   "ex": "Mistakes are inevitable when you learn.",
+   "syn": [
+    "unavoidable",
+    "certain"
+   ]
+  },
+  {
+   "w": "sustainable",
+   "ipa": "/səˈsteɪ.nə.bəl/",
+   "pos": "adjective",
+   "ru": "устойчивый",
+   "ky": "туруктуу",
+   "def": "Able to continue without harming the environment.",
+   "ex": "We need sustainable energy sources.",
+   "syn": [
+    "renewable",
+    "viable"
+   ]
+  },
+  {
+   "w": "overcome",
+   "ipa": "/ˌəʊ.vəˈkʌm/",
+   "pos": "verb",
+   "ru": "преодолевать",
+   "ky": "жеңүү",
+   "def": "To succeed in dealing with a problem.",
+   "ex": "She overcame her fear of speaking.",
+   "syn": [
+    "conquer",
+    "defeat"
+   ]
+  },
+  {
+   "w": "perspective",
+   "ipa": "/pəˈspek.tɪv/",
+   "pos": "noun",
+   "ru": "точка зрения",
+   "ky": "көз караш",
+   "def": "A particular way of thinking about something.",
+   "ex": "Travel gives you a new perspective.",
+   "syn": [
+    "viewpoint",
+    "outlook"
+   ]
+  },
+  {
+   "w": "enhance",
+   "ipa": "/ɪnˈhɑːns/",
+   "pos": "verb",
+   "ru": "улучшать, усиливать",
+   "ky": "күчөтүү, жакшыртуу",
+   "def": "To improve the quality or value of something.",
+   "ex": "Reading enhances your vocabulary.",
+   "syn": [
+    "improve",
+    "boost"
+   ]
+  },
+  {
+   "w": "feasible",
+   "ipa": "/ˈfiː.zə.bəl/",
+   "pos": "adjective",
+   "ru": "осуществимый",
+   "ky": "ишке ашырууга мүмкүн",
+   "def": "Possible and practical to do.",
+   "ex": "Is this plan financially feasible?",
+   "syn": [
+    "practicable",
+    "viable"
+   ]
+  },
+  {
+   "w": "commute",
+   "ipa": "/kəˈmjuːt/",
+   "pos": "verb",
+   "ru": "ездить на работу",
+   "ky": "жумушка каттоо",
+   "def": "To travel regularly between home and work.",
+   "ex": "I commute to work by metro.",
+   "syn": [
+    "travel"
+   ]
+  },
+  {
+   "w": "convey",
+   "ipa": "/kənˈveɪ/",
+   "pos": "verb",
+   "ru": "передавать, выражать",
+   "ky": "жеткирүү, билдирүү",
+   "def": "To express or communicate a feeling or idea.",
+   "ex": "The film conveys a strong message.",
+   "syn": [
+    "communicate",
+    "express"
+   ]
+  }
+ ],
+ "C1": [
+  {
+   "w": "ubiquitous",
+   "ipa": "/juːˈbɪk.wɪ.təs/",
+   "pos": "adjective",
+   "ru": "вездесущий",
+   "ky": "бардык жерде кездешкен",
+   "def": "Seeming to be everywhere.",
+   "ex": "Smartphones have become ubiquitous.",
+   "syn": [
+    "omnipresent",
+    "pervasive"
+   ]
+  },
+  {
+   "w": "mitigate",
+   "ipa": "/ˈmɪt.ɪ.ɡeɪt/",
+   "pos": "verb",
+   "ru": "смягчать",
+   "ky": "жеңилдетүү, азайтуу",
+   "def": "To make something less harmful or serious.",
+   "ex": "Governments must mitigate the effects of climate change.",
+   "syn": [
+    "alleviate",
+    "reduce"
+   ]
+  },
+  {
+   "w": "comprehensive",
+   "ipa": "/ˌkɒm.prɪˈhen.sɪv/",
+   "pos": "adjective",
+   "ru": "всесторонний",
+   "ky": "ар тараптуу, толук",
+   "def": "Including everything that is necessary.",
+   "ex": "The course offers comprehensive IELTS preparation.",
+   "syn": [
+    "thorough",
+    "complete"
+   ]
+  },
+  {
+   "w": "scrutinize",
+   "ipa": "/ˈskruː.tɪ.naɪz/",
+   "pos": "verb",
+   "ru": "тщательно изучать",
+   "ky": "кылдат текшерүү",
+   "def": "To examine something very carefully.",
+   "ex": "The committee scrutinized every application.",
+   "syn": [
+    "examine",
+    "inspect"
+   ]
+  },
+  {
+   "w": "eloquent",
+   "ipa": "/ˈel.ə.kwənt/",
+   "pos": "adjective",
+   "ru": "красноречивый",
+   "ky": "чечен",
+   "def": "Able to express ideas clearly and persuasively.",
+   "ex": "She gave an eloquent speech.",
+   "syn": [
+    "articulate",
+    "expressive"
+   ]
+  },
+  {
+   "w": "detrimental",
+   "ipa": "/ˌdet.rɪˈmen.təl/",
+   "pos": "adjective",
+   "ru": "вредный",
+   "ky": "зыяндуу",
+   "def": "Causing harm or damage.",
+   "ex": "Stress can be detrimental to your health.",
+   "syn": [
+    "harmful",
+    "damaging"
+   ]
+  },
+  {
+   "w": "leverage",
+   "ipa": "/ˈliː.vər.ɪdʒ/",
+   "pos": "verb",
+   "ru": "использовать (с выгодой)",
+   "ky": "пайдалуу колдонуу",
+   "def": "To use something to maximum advantage.",
+   "ex": "Leverage your skills to find a better job.",
+   "syn": [
+    "exploit",
+    "utilize"
+   ]
+  },
+  {
+   "w": "nuance",
+   "ipa": "/ˈnjuː.ɑːns/",
+   "pos": "noun",
+   "ru": "нюанс",
+   "ky": "нюанс, майда айырма",
+   "def": "A very small difference in meaning, feeling or colour.",
+   "ex": "Translators must understand every nuance.",
+   "syn": [
+    "subtlety",
+    "shade"
+   ]
+  },
+  {
+   "w": "unprecedented",
+   "ipa": "/ʌnˈpres.ɪ.den.tɪd/",
+   "pos": "adjective",
+   "ru": "беспрецедентный",
+   "ky": "мурда болуп көрбөгөн",
+   "def": "Never having happened before.",
+   "ex": "The city saw unprecedented growth.",
+   "syn": [
+    "unparalleled",
+    "extraordinary"
+   ]
+  },
+  {
+   "w": "advocate",
+   "ipa": "/ˈæd.və.keɪt/",
+   "pos": "verb",
+   "ru": "выступать за",
+   "ky": "жактоо, колдоо",
+   "def": "To publicly support an idea or policy.",
+   "ex": "Many experts advocate free education.",
+   "syn": [
+    "support",
+    "champion"
+   ]
+  },
+  {
+   "w": "wanderlust",
+   "ipa": "/ˈwɒn.də.lʌst/",
+   "pos": "noun",
+   "ru": "страсть к путешествиям",
+   "ky": "саякатка кумарлык",
+   "def": "A strong wish to travel.",
+   "ex": "Her wanderlust took her to 30 countries.",
+   "syn": [
+    "travel bug"
+   ]
+  },
+  {
+   "w": "compelling",
+   "ipa": "/kəmˈpel.ɪŋ/",
+   "pos": "adjective",
+   "ru": "убедительный, захватывающий",
+   "ky": "ынандырарлык",
+   "def": "Very interesting or convincing.",
+   "ex": "The documentary presents a compelling argument.",
+   "syn": [
+    "convincing",
+    "persuasive"
+   ]
+  },
+  {
+   "w": "meticulous",
+   "ipa": "/məˈtɪk.jə.ləs/",
+   "pos": "adjective",
+   "ru": "дотошный",
+   "ky": "кылдат",
+   "def": "Very careful and paying attention to every detail.",
+   "ex": "She is meticulous about grammar.",
+   "syn": [
+    "thorough",
+    "precise"
+   ]
+  },
+  {
+   "w": "alleviate",
+   "ipa": "/əˈliː.vi.eɪt/",
+   "pos": "verb",
+   "ru": "облегчать",
+   "ky": "жеңилдетүү",
+   "def": "To make pain or a problem less severe.",
+   "ex": "Exercise can alleviate stress.",
+   "syn": [
+    "ease",
+    "relieve"
+   ]
+  },
+  {
+   "w": "pragmatic",
+   "ipa": "/præɡˈmæt.ɪk/",
+   "pos": "adjective",
+   "ru": "прагматичный",
+   "ky": "практикалык",
+   "def": "Dealing with problems in a sensible, practical way.",
+   "ex": "We need a pragmatic solution.",
+   "syn": [
+    "practical",
+    "realistic"
+   ]
+  },
+  {
+   "w": "paradigm",
+   "ipa": "/ˈpær.ə.daɪm/",
+   "pos": "noun",
+   "ru": "парадигма",
+   "ky": "парадигма",
+   "def": "A model or typical example of how something works.",
+   "ex": "Online learning is a new paradigm in education.",
+   "syn": [
+    "model",
+    "framework"
+   ]
+  },
+  {
+   "w": "substantiate",
+   "ipa": "/səbˈstæn.ʃi.eɪt/",
+   "pos": "verb",
+   "ru": "обосновывать",
+   "ky": "негиздөө",
+   "def": "To show that a claim is true by giving evidence.",
+   "ex": "Substantiate your opinion with examples.",
+   "syn": [
+    "support",
+    "verify"
+   ]
+  },
+  {
+   "w": "resilient",
+   "ipa": "/rɪˈzɪl.i.ənt/",
+   "pos": "adjective",
+   "ru": "стойкий",
+   "ky": "чыдамкай, туруктуу",
+   "def": "Able to recover quickly from difficulties.",
+   "ex": "Successful learners are resilient.",
+   "syn": [
+    "tough",
+    "hardy"
+   ]
+  },
+  {
+   "w": "discrepancy",
+   "ipa": "/dɪˈskrep.ən.si/",
+   "pos": "noun",
+   "ru": "расхождение",
+   "ky": "дал келбестик",
+   "def": "A difference between things that should be the same.",
+   "ex": "There is a discrepancy between the two reports.",
+   "syn": [
+    "inconsistency",
+    "difference"
+   ]
+  },
+  {
+   "w": "profound",
+   "ipa": "/prəˈfaʊnd/",
+   "pos": "adjective",
+   "ru": "глубокий",
+   "ky": "терең",
+   "def": "Very great or intense; showing deep understanding.",
+   "ex": "The book had a profound effect on me.",
+   "syn": [
+    "deep",
+    "intense"
+   ]
+  }
+ ],
+ "C2": [
+  {
+   "w": "ephemeral",
+   "ipa": "/ɪˈfem.ər.əl/",
+   "pos": "adjective",
+   "ru": "мимолётный",
+   "ky": "убактылуу, өткөөл",
+   "def": "Lasting for a very short time.",
+   "ex": "Fame on social media is often ephemeral.",
+   "syn": [
+    "fleeting",
+    "transient"
+   ]
+  },
+  {
+   "w": "quintessential",
+   "ipa": "/ˌkwɪn.tɪˈsen.ʃəl/",
+   "pos": "adjective",
+   "ru": "типичный, образцовый",
+   "ky": "мүнөздүү, үлгүлүү",
+   "def": "Being the most typical example of something.",
+   "ex": "He is the quintessential English gentleman.",
+   "syn": [
+    "typical",
+    "classic"
+   ]
+  },
+  {
+   "w": "ameliorate",
+   "ipa": "/əˈmiː.li.ə.reɪt/",
+   "pos": "verb",
+   "ru": "улучшать",
+   "ky": "жакшыртуу",
+   "def": "To make a bad situation better.",
+   "ex": "New measures were taken to ameliorate poverty.",
+   "syn": [
+    "improve",
+    "relieve"
+   ]
+  },
+  {
+   "w": "obfuscate",
+   "ipa": "/ˈɒb.fʌs.keɪt/",
+   "pos": "verb",
+   "ru": "запутывать",
+   "ky": "чаташтыруу",
+   "def": "To make something deliberately unclear.",
+   "ex": "Politicians often obfuscate the real issues.",
+   "syn": [
+    "obscure",
+    "confuse"
+   ]
+  },
+  {
+   "w": "serendipity",
+   "ipa": "/ˌser.ənˈdɪp.ə.ti/",
+   "pos": "noun",
+   "ru": "счастливая случайность",
+   "ky": "бактылуу кокустук",
+   "def": "Finding something good by chance.",
+   "ex": "Meeting my business partner was pure serendipity.",
+   "syn": [
+    "luck",
+    "chance"
+   ]
+  },
+  {
+   "w": "juxtapose",
+   "ipa": "/ˌdʒʌk.stəˈpəʊz/",
+   "pos": "verb",
+   "ru": "сопоставлять",
+   "ky": "салыштырып коюу",
+   "def": "To put things side by side to compare them.",
+   "ex": "The exhibition juxtaposes old and new art.",
+   "syn": [
+    "contrast",
+    "compare"
+   ]
+  },
+  {
+   "w": "tenacious",
+   "ipa": "/təˈneɪ.ʃəs/",
+   "pos": "adjective",
+   "ru": "упорный",
+   "ky": "талыкпас, туруктуу",
+   "def": "Holding firmly to a goal; not giving up easily.",
+   "ex": "She is a tenacious negotiator.",
+   "syn": [
+    "persistent",
+    "determined"
+   ]
+  },
+  {
+   "w": "cogent",
+   "ipa": "/ˈkəʊ.dʒənt/",
+   "pos": "adjective",
+   "ru": "веский, убедительный",
+   "ky": "салмактуу, ынандырарлык",
+   "def": "Clear, logical and convincing.",
+   "ex": "He presented a cogent argument for reform.",
+   "syn": [
+    "convincing",
+    "persuasive"
+   ]
+  },
+  {
+   "w": "exacerbate",
+   "ipa": "/ɪɡˈzæs.ə.beɪt/",
+   "pos": "verb",
+   "ru": "усугублять",
+   "ky": "начарлатуу",
+   "def": "To make a problem worse.",
+   "ex": "Stress can exacerbate health problems.",
+   "syn": [
+    "worsen",
+    "aggravate"
+   ]
+  },
+  {
+   "w": "idiosyncrasy",
+   "ipa": "/ˌɪd.i.əˈsɪŋ.krə.si/",
+   "pos": "noun",
+   "ru": "особенность, причуда",
+   "ky": "өзгөчөлүк",
+   "def": "A strange or unusual habit or way of behaving.",
+   "ex": "Everyone has their own idiosyncrasies.",
+   "syn": [
+    "quirk",
+    "peculiarity"
+   ]
+  },
+  {
+   "w": "ostensibly",
+   "ipa": "/ɒsˈten.sə.bli/",
+   "pos": "adverb",
+   "ru": "якобы",
+   "ky": "көрүнүшүнчө",
+   "def": "Apparently, but perhaps not really.",
+   "ex": "He left early, ostensibly to catch a train.",
+   "syn": [
+    "apparently",
+    "supposedly"
+   ]
+  },
+  {
+   "w": "prolific",
+   "ipa": "/prəˈlɪf.ɪk/",
+   "pos": "adjective",
+   "ru": "плодовитый",
+   "ky": "жемиштүү, көп чыгармалуу",
+   "def": "Producing a lot of work or results.",
+   "ex": "Agatha Christie was a prolific writer.",
+   "syn": [
+    "productive",
+    "fruitful"
+   ]
+  },
+  {
+   "w": "capricious",
+   "ipa": "/kəˈprɪʃ.əs/",
+   "pos": "adjective",
+   "ru": "переменчивый, капризный",
+   "ky": "туруксуз",
+   "def": "Changing mood or behaviour suddenly.",
+   "ex": "The weather in the mountains is capricious.",
+   "syn": [
+    "unpredictable",
+    "fickle"
+   ]
+  },
+  {
+   "w": "vindicate",
+   "ipa": "/ˈvɪn.dɪ.keɪt/",
+   "pos": "verb",
+   "ru": "оправдывать",
+   "ky": "актоо",
+   "def": "To prove that someone or something was right.",
+   "ex": "The results vindicated her decision.",
+   "syn": [
+    "justify",
+    "confirm"
+   ]
+  },
+  {
+   "w": "erudite",
+   "ipa": "/ˈer.ʊ.daɪt/",
+   "pos": "adjective",
+   "ru": "эрудированный",
+   "ky": "билимдүү",
+   "def": "Having or showing great knowledge.",
+   "ex": "The professor gave an erudite lecture.",
+   "syn": [
+    "learned",
+    "scholarly"
+   ]
+  },
+  {
+   "w": "ineffable",
+   "ipa": "/ɪˈnef.ə.bəl/",
+   "pos": "adjective",
+   "ru": "невыразимый",
+   "ky": "сөз менен айтып бүтпөс",
+   "def": "Too great to be described in words.",
+   "ex": "We felt ineffable joy at the summit.",
+   "syn": [
+    "indescribable",
+    "inexpressible"
+   ]
+  },
+  {
+   "w": "pervasive",
+   "ipa": "/pəˈveɪ.sɪv/",
+   "pos": "adjective",
+   "ru": "всепроникающий",
+   "ky": "кеңири таралган",
+   "def": "Present everywhere and spreading through everything.",
+   "ex": "Corruption was pervasive in the system.",
+   "syn": [
+    "widespread",
+    "prevalent"
+   ]
+  },
+  {
+   "w": "superfluous",
+   "ipa": "/suːˈpɜː.flu.əs/",
+   "pos": "adjective",
+   "ru": "излишний",
+   "ky": "ашыкча",
+   "def": "More than is needed; unnecessary.",
+   "ex": "Delete any superfluous words from your essay.",
+   "syn": [
+    "unnecessary",
+    "redundant"
+   ]
+  },
+  {
+   "w": "conundrum",
+   "ipa": "/kəˈnʌn.drəm/",
+   "pos": "noun",
+   "ru": "головоломка, дилемма",
+   "ky": "татаал маселе",
+   "def": "A confusing and difficult problem.",
+   "ex": "Climate change is a conundrum for governments.",
+   "syn": [
+    "puzzle",
+    "dilemma"
+   ]
+  },
+  {
+   "w": "magnanimous",
+   "ipa": "/mæɡˈnæn.ɪ.məs/",
+   "pos": "adjective",
+   "ru": "великодушный",
+   "ky": "кең пейил",
+   "def": "Generous and kind, especially to a rival.",
+   "ex": "She was magnanimous in victory.",
+   "syn": [
+    "generous",
+    "gracious"
+   ]
+  }
+ ]
+}
