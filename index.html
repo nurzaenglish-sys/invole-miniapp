@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070C1E">
+<title>Invole leerners to learn</title>
+<meta name="claude:search" content="A Telegram Mini App for learning English vocabulary in a dark midnight-navy glass style with crimson and gold accents. Invole sits in a glowing orb on the home screen with a daily-review ring; it shows a streak card, word statistics and daily tasks. Tabs: Home, Cards (spaced-repetition review), Add (dictionary search, words from text or a list), Practice (exercises and the ILTL Level Test) and Library (folders, memory strength, filters). English, Russian and Kyrgyz interface.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="words.js"></script>
+<script src="level_test.js"></script>
+<style>
+  :root {
+    --bg: #070C1E; --bg-2: #0B1430;
+    --surface: rgba(255,255,255,.055); --surface-2: rgba(255,255,255,.09); --stroke: rgba(255,255,255,.11); --stroke-2: rgba(255,255,255,.18);
+    --glass: rgba(14,22,48,.72);
+    --text: #F3F5FB; --muted: #AEB7CF; --dim: #8F99B5;
+    --crimson: #D3183C; --crimson-2: #A3001B; --rose: #FF7A90; --navy: #0B2F7E; --navy-2: #1B4BC0;
+    --gold: #F7C04A; --flame: #FF7A45; --blue: #5B8CFF; --violet: #A08BFF; --green: #3CCB8F; --amber: #F5A524; --red: #FF6B6B;
+    --focus: #8FB3FF;
+    --r-lg: 26px; --r: 18px; --r-sm: 14px;
+    --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --dur-fast: 120ms; --dur: 220ms; --ease: cubic-bezier(.2,.7,.3,1);
+    --ic: 22px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 500 15px/1.5 var(--font); }
+  body { min-height: 100vh; padding-bottom: calc(118px + env(safe-area-inset-bottom)); overflow-x: hidden; }
+  body.has-tip { padding-bottom: calc(210px + env(safe-area-inset-bottom)); }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(60% 40% at 100% 0%, rgba(27,75,192,.45), transparent 70%),
+      radial-gradient(55% 35% at 0% 38%, rgba(163,0,27,.28), transparent 70%),
+      radial-gradient(70% 45% at 60% 100%, rgba(11,47,126,.40), transparent 70%),
+      linear-gradient(180deg, #081029, var(--bg) 60%); }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+  input, textarea, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 12px; }
+  svg.i { width: var(--ic); height: var(--ic); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+  svg.i.fill { fill: currentColor; stroke: none; }
+  .wrap { max-width: 540px; margin: 0 auto; padding: 0 16px; }
+  .muted { color: var(--muted); } .dim { color: var(--dim); }
+  .hide { display: none !important; }
+  h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: -.01em; }
+  h1 { font-size: 28px; line-height: 1.15; }
+  h2 { font-size: 21px; }
+  h3 { font-size: 17px; }
+  .page-h { margin: 18px 0 4px; }
+  .page-sub { color: var(--muted); margin: 0 0 14px; }
+  .sep { height: 1px; background: var(--stroke); margin: 14px 0; border: 0; }
+
+  /* press feedback & motion tokens */
+  button, .card, .chip, .opt, .tile { transition: transform var(--dur-fast) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), opacity var(--dur) var(--ease), color var(--dur) var(--ease); }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { cursor: not-allowed; opacity: .45; }
+
+  /* glass */
+  .glass { background: var(--glass); border: 1px solid var(--stroke); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+  .card { background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.03)); border: 1px solid var(--stroke); border-radius: var(--r-lg); padding: 18px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 12px 32px rgba(0,0,0,.28); }
+  .card + .card, .card + .stack, .stack + .card { margin-top: 14px; }
+  .stack > * + * { margin-top: 10px; }
+  .row { display: flex; gap: 10px; } .row > * { flex: 1; }
+
+  /* header */
+  .top { position: sticky; top: 0; z-index: 20; padding: calc(10px + env(safe-area-inset-top)) 0 8px; }
+  .top-in { max-width: 540px; margin: 0 auto; padding: 0 12px; display: flex; align-items: center; gap: 8px; }
+  .cap { display: flex; align-items: center; gap: 8px; border-radius: 99px; padding: 4px 14px 4px 4px; min-height: 50px; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; position: relative; color: var(--text); }
+  .icon-btn.round { border-radius: 50%; }
+  .brand-mark { width: 30px; height: 30px; flex: none; }
+  .brand-name { font-weight: 800; font-size: 15.5px; white-space: nowrap; }
+  .top-r { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .badge { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--rose); color: #2A0710; font: 800 11px/18px var(--font); text-align: center; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 6px; border-radius: 99px; font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .pill .dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }
+  .pill.xp { color: var(--gold); } .pill.xp .dot { background: rgba(247,192,74,.16); }
+  .pill.flame { background: linear-gradient(135deg, #FF8A4C, #E0244A); color: #fff; border: 1px solid rgba(255,255,255,.18); box-shadow: 0 6px 20px rgba(224,36,74,.35); }
+  .pill.flame .dot { background: rgba(255,255,255,.22); }
+  .pill svg.i { --ic: 17px; }
+  @media (max-width: 430px) { .brand-name { display: none; } .cap { padding-right: 4px; } .top-in { gap: 6px; } .top-r { gap: 4px; } .pill { padding: 0 10px 0 5px; } }
+
+  /* bottom nav */
+  .tabs { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); width: calc(100% - 20px); max-width: 520px; z-index: 25; display: flex; padding: 6px; border-radius: 30px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+  .tabs button { flex: 1; min-height: 58px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 11.5px; font-weight: 700; }
+  .tabs button.on { color: var(--rose); background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.10); }
+  .tabs button.add { color: var(--gold); }
+  .tabs button.add.on { color: var(--gold); }
+  .tabs button:active:not(:disabled) { transform: scale(.94); }
+
+  /* buttons */
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; padding: 14px 18px; border-radius: 99px; font-weight: 800; font-size: 16.5px; color: #fff;
+    background: linear-gradient(180deg, #E52A4E, var(--crimson-2)); box-shadow: 0 10px 28px rgba(211,24,60,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+  .btn.sec { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--stroke-2); }
+  .btn.gold { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1.5px rgba(247,192,74,.55); }
+  .btn.sm { min-height: 46px; font-size: 15px; padding: 10px 14px; }
+  .btn svg.i { --ic: 20px; }
+  .link { display: inline-flex; align-items: center; gap: 8px; color: var(--gold); font-weight: 700; min-height: 44px; }
+  .link svg.i { --ic: 18px; }
+
+  /* home: robot orb */
+  .hero { text-align: center; padding-top: 8px; }
+  .orb-wrap { position: relative; width: 236px; height: 236px; margin: 8px auto 0; }
+  .orb-ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .orb-ring circle { fill: none; stroke-width: 7; }
+  .orb-ring .track { stroke: rgba(255,255,255,.08); }
+  .orb-ring .arc { stroke: url(#ringGrad); stroke-linecap: round; transition: stroke-dashoffset .8s var(--ease); }
+  .orb { position: absolute; inset: 20px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 34% 28%, #4A78F0 0%, #1B4BC0 32%, #0B2F7E 62%, #061A4D 100%);
+    box-shadow: 0 0 0 10px rgba(255,255,255,.035), 0 22px 60px rgba(27,75,192,.55), inset 0 -16px 36px rgba(0,0,0,.35), inset 0 10px 24px rgba(255,255,255,.12); }
+  .orb::after { content: ""; position: absolute; top: 14%; left: 22%; width: 34%; height: 18%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.35), transparent); transform: rotate(-20deg); }
+  .orb svg.robot { width: 118px; height: auto; }
+  .today-pill { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); padding: 6px 14px; border-radius: 99px; font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+  .hero h1 { margin: 22px 8px 8px; }
+  .quote { margin: 0; font-weight: 700; color: var(--muted); }
+  .quote b { color: var(--rose); }
+  .next { margin: 4px 0 18px; font-size: 13.5px; font-weight: 700; color: var(--gold); }
+
+  /* robot svg animation */
+  .arm { transform-origin: 97px 106px; }
+  .blink { animation: blink 4.5s infinite; transform-origin: center 62px; }
+  @keyframes blink { 0%,94%,100% { transform: scaleY(1) } 97% { transform: scaleY(.1) } }
+  .bulb { animation: glow 1.8s ease-in-out infinite alternate; }
+  .mascot .bob { animation: bob 3.2s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+  .mascot .arm { animation: wave 6s ease-in-out infinite; }
+  @keyframes wave { 0%,40%,100% { transform: rotate(0) } 10% { transform: rotate(-22deg) } 20% { transform: rotate(6deg) } 30% { transform: rotate(-16deg) } }
+  .mascot .ear-l, .mascot .ear-r { transform-box: fill-box; transform-origin: 50% 100%; animation: earL 5s ease-in-out infinite; }
+  .mascot .ear-r { animation-name: earR; animation-delay: .25s; }
+  @keyframes earL { 0%,80%,100% { transform: rotate(0) } 86% { transform: rotate(-12deg) } 92% { transform: rotate(5deg) } }
+  @keyframes earR { 0%,80%,100% { transform: rotate(0) } 86% { transform: rotate(12deg) } 92% { transform: rotate(-5deg) } }
+  .mascot .tail { transform-box: fill-box; transform-origin: 0% 100%; animation: sway 2.4s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(-7deg) } to { transform: rotate(8deg) } }
+  .mascot .beat { transform-box: fill-box; transform-origin: center; animation: beat 1.6s ease-in-out infinite; }
+  @keyframes beat { 0%,60%,100% { transform: scale(1) } 70% { transform: scale(1.25) } 80% { transform: scale(1) } 88% { transform: scale(1.15) } }
+  .mascot.hop .bob { animation: hop .6s ease-out; }
+  @keyframes hop { 0% { transform: translateY(0) } 35% { transform: translateY(-16px) scale(1.04,.96) } 70% { transform: translateY(0) scale(1.05,.95) } 100% { transform: none } }
+  .mascot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+  .mascot-grid button { border-radius: 18px; padding: 8px 4px 6px; background: rgba(255,255,255,.05); border: 1px solid var(--stroke); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--muted); min-height: 44px; }
+  .mascot-grid button.in { border-color: var(--gold); color: var(--gold); background: rgba(247,192,74,.10); }
+  .mascot-grid svg { width: 54px; height: 62px; }
+  .look-btn { display: inline-flex; align-items: center; gap: 6px; margin: 16px auto 4px; min-height: 36px; padding: 0 14px; border-radius: 99px; font-size: 13px; font-weight: 700; color: var(--muted); background: rgba(255,255,255,.06); border: 1px solid var(--stroke); }
+  @keyframes glow { from { opacity: .55 } to { opacity: 1 } }
+
+  /* streak */
+  .streak-head { display: flex; align-items: center; gap: 12px; }
+  .tile-ic { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; flex: none; }
+  .tile-ic.flame { background: rgba(255,122,69,.16); color: var(--flame); }
+  .tile-ic.blue { background: rgba(91,140,255,.18); color: var(--blue); }
+  .tile-ic.amber { background: rgba(245,165,36,.18); color: var(--amber); }
+  .tile-ic.violet { background: rgba(160,139,255,.18); color: var(--violet); }
+  .tile-ic.green { background: rgba(60,203,143,.18); color: var(--green); }
+  .tile-ic.rose { background: rgba(255,122,144,.16); color: var(--rose); }
+  .grow { flex: 1; min-width: 0; }
+  .t-strong { font-weight: 800; font-size: 18px; }
+  .ring-badge { position: relative; width: 52px; height: 52px; flex: none; }
+  .ring-badge svg { transform: rotate(-90deg); }
+  .ring-badge circle { fill: none; stroke-width: 5; }
+  .ring-badge b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; }
+  .ring-cap { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 2px; font-weight: 700; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 16px; text-align: center; }
+  .week .wd { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+  .week .dd { width: 38px; height: 38px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13.5px; color: var(--dim); border: 1.5px dashed rgba(255,255,255,.14); }
+  .week .dd.on { border: 0; background: linear-gradient(135deg, #FFB067, #F04A5E); color: #fff; box-shadow: 0 6px 16px rgba(240,74,94,.35); }
+  .week .dd.today:not(.on) { border-style: solid; border-color: var(--rose); color: var(--text); }
+
+  /* stats 2x2 */
+  .stats4 { display: grid; grid-template-columns: 1fr 1fr; padding: 0; overflow: hidden; }
+  .stats4 button { display: flex; align-items: center; gap: 12px; padding: 18px 16px; text-align: left; min-height: 86px; }
+  .stats4 button:nth-child(odd) { border-right: 1px solid var(--stroke); }
+  .stats4 button:nth-child(-n+2) { border-bottom: 1px solid var(--stroke); }
+  .stats4 b { display: block; font-size: 26px; line-height: 1.05; font-weight: 800; }
+  .stats4 span { font-size: 13px; color: var(--muted); font-weight: 700; }
+
+  /* plan meters */
+  .meter + .meter { margin-top: 12px; }
+  .meter .lab { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+  .bar { height: 8px; background: rgba(255,255,255,.08); border-radius: 9px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--gold), var(--crimson)); transition: width .5s var(--ease); }
+  .time-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .tchip { padding: 6px 12px; border-radius: 99px; background: var(--surface-2); font-weight: 700; font-size: 13px; }
+
+  /* tasks */
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .card-head h2 { font-size: 19px; }
+  .card-head .cnt { color: var(--muted); font-weight: 700; font-size: 14px; }
+  .card-head .act { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+  .txt-btn { color: var(--gold); font-weight: 800; min-height: 44px; padding: 0 8px; }
+  .task { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 6px 0; border-bottom: 1px solid var(--stroke); text-align: left; }
+  .task:last-of-type { border-bottom: 0; }
+  .task .box { width: 26px; height: 26px; border-radius: 8px; flex: none; display: grid; place-items: center; background: #fff; color: transparent; }
+  .task.ok .box { background: var(--green); color: #06281A; }
+  .task.ok .t { color: var(--muted); text-decoration: line-through; }
+  .task .box svg.i { --ic: 16px; stroke-width: 3; }
+  .task .rm { margin-left: auto; color: var(--rose); width: 44px; height: 44px; display: grid; place-items: center; }
+  .add-task { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; min-height: 44px; border-radius: 14px; background: var(--surface-2); color: var(--gold); font-weight: 800; }
+
+  /* session (cards) */
+  .sess-top { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .round-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--stroke); flex: none; }
+  .sess-top .bar { flex: 1; height: 7px; }
+  .sess-top .bar i { background: var(--green); }
+  .sess-count { font-weight: 800; white-space: nowrap; font-size: 14.5px; }
+  .sess-note { color: var(--muted); font-size: 13px; margin: 8px 2px 10px; }
+  .fcard { position: relative; min-height: 330px; border-radius: 28px; padding: 18px; display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.035)); border: 1px solid var(--stroke); box-shadow: 0 16px 40px rgba(0,0,0,.3); }
+  .fcard .meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 700; font-size: 13.5px; }
+  .fcard .meta .round-btn { margin-left: auto; width: 44px; height: 44px; color: var(--gold); }
+  .fcard .word { flex: 1; display: grid; place-items: center; text-align: center; font-size: 46px; font-weight: 800; letter-spacing: -.02em; padding: 16px 0; overflow-wrap: anywhere; }
+  .fcard .word.small { font-size: 30px; }
+  .fcard .hintbox { text-align: center; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+  .fcard .back { border-top: 1px solid var(--stroke); padding-top: 14px; text-align: center; }
+  .fcard .back .tr { font-size: 26px; font-weight: 800; color: var(--rose); }
+  .fcard .back p { margin: 6px 0 0; color: var(--muted); }
+  .rate { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .rate button { min-height: 64px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; background: var(--surface-2); border: 1px solid var(--stroke); }
+  .rate button small { font-weight: 700; font-size: 11.5px; color: var(--muted); }
+  .rate .g0 { color: #FF9AA8; } .rate .g1 { color: var(--amber); } .rate .g2 { color: var(--green); } .rate .g3 { color: var(--blue); }
+  .rate.two { grid-template-columns: 1fr 1fr; }
+
+  /* add */
+  .seg { display: inline-flex; padding: 4px; border-radius: 99px; background: var(--surface); border: 1px solid var(--stroke); }
+  .seg button { min-width: 48px; min-height: 40px; padding: 0 12px; border-radius: 99px; font-weight: 800; color: var(--muted); font-size: 14px; }
+  .seg button[aria-pressed="true"] { background: rgba(255,255,255,.12); color: var(--text); }
+  .addbox { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 18px; border-radius: 20px; background: var(--surface); border: 1px solid var(--stroke); }
+  .addbox:focus-within { border-color: var(--focus); }
+  .addbox input { flex: 1; min-width: 0; background: none; border: 0; outline: none; font-size: 17px; padding: 10px 0; }
+  .addbox input::placeholder { color: var(--dim); }
+  .spark { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(180deg, #E52A4E, var(--crimson-2)); color: #fff; flex: none; }
+  .hint { color: var(--muted); font-size: 13.5px; margin: 8px 4px 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 92px; border-radius: 20px; background: var(--surface); border: 1px solid var(--stroke); font-weight: 800; }
+  .tile svg.i { color: var(--gold); }
+  .section-lab { margin: 18px 4px 8px; color: var(--muted); font-weight: 700; font-size: 14px; }
+  .folder-pick { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 99px; background: var(--surface); border: 1px solid var(--stroke); font-weight: 700; font-size: 13.5px; }
+  .folder-pick svg.i { --ic: 16px; }
+  .wrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--stroke); text-align: left; min-height: 58px; }
+  .wrow + .wrow { margin-top: 8px; }
+  .wrow .w { font-weight: 800; font-size: 16.5px; }
+  .wrow .m { margin-left: auto; color: var(--muted); text-align: right; font-weight: 600; }
+  .plus-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(247,192,74,.14); color: var(--gold); flex: none; }
+  .plus-btn.in { background: rgba(60,203,143,.16); color: var(--green); }
+  .lvl { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 2px 7px; border-radius: 7px; background: rgba(255,122,144,.15); color: var(--rose); vertical-align: 2px; }
+
+  /* practice list */
+  .ex { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px; border-radius: var(--r-lg); background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03)); border: 1px solid var(--stroke); min-height: 108px; }
+  .ex + .ex { margin-top: 12px; }
+  .ex .art { width: 80px; height: 80px; border-radius: 20px; flex: none; position: relative; overflow: hidden; display: grid; place-items: center; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+  .ex .art svg.i { --ic: 34px; stroke-width: 1.8; position: relative; z-index: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,.25)); }
+  .ex .art::before, .ex .art::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.16); }
+  .ex .art::before { width: 60px; height: 60px; right: -18px; top: -18px; }
+  .ex .art::after { width: 34px; height: 34px; left: -8px; bottom: -10px; background: rgba(255,255,255,.10); }
+  .ex b { display: block; font-size: 17px; font-weight: 800; }
+  .ex .d { color: var(--muted); font-size: 13.5px; }
+  .ex .chev { color: var(--muted); flex: none; }
+  .ex.locked .art { filter: grayscale(.85) brightness(.85); }
+  .ex.locked b { color: var(--muted); }
+  .tag { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 3px 9px; border-radius: 8px; font-size: 12px; font-weight: 800; }
+  .tag.warn { background: rgba(255,138,76,.16); color: #FFB08A; }
+  .tag.ok { background: rgba(60,203,143,.15); color: var(--green); }
+  .tag svg.i { --ic: 13px; }
+  .art.g-crimson { background: linear-gradient(135deg, #FF5A7A, #A3001B); }
+  .art.g-blue { background: linear-gradient(135deg, #6E9BFF, #0B2F7E); }
+  .art.g-amber { background: linear-gradient(135deg, #FFD36E, #E07A12); }
+  .art.g-violet { background: linear-gradient(135deg, #B9A6FF, #5A3FD6); }
+  .art.g-green { background: linear-gradient(135deg, #6EE7B7, #0F8A5F); }
+  .art.g-pink { background: linear-gradient(135deg, #FF9BD2, #B03A8C); }
+  .art.g-black { background: #0a0a0a; }
+  .art.g-black img { width: 92%; }
+
+  /* library */
+  .dropdown { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 0 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--stroke); font-weight: 800; }
+  .dropdown .n { margin-left: auto; color: var(--muted); }
+  .search { display: flex; align-items: center; gap: 10px; padding: 0 16px; min-height: 52px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid var(--stroke); }
+  .search:focus-within { border-color: var(--focus); }
+  .search input { flex: 1; background: none; border: 0; outline: none; min-width: 0; font-size: 15.5px; }
+  .search input::placeholder { color: var(--dim); }
+  .viewseg { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+  .viewseg .seg { flex: 1; display: flex; }
+  .viewseg .seg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .viewseg .seg button[aria-pressed="true"] { background: #fff; color: #0B1430; }
+  .viewseg .seg svg.i { --ic: 17px; }
+  .sortsel { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--stroke); font-weight: 700; }
+  .fchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .fchip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--stroke); background: rgba(255,255,255,.03); font-weight: 700; font-size: 13.5px; }
+  .fchip[aria-pressed="true"] { border-color: rgba(247,192,74,.6); background: rgba(247,192,74,.12); color: var(--gold); }
+  .fchip svg.i { --ic: 15px; }
+  .ret { display: flex; align-items: center; gap: 18px; }
+  .ret-ring { position: relative; width: 128px; height: 128px; flex: none; }
+  .ret-ring svg { transform: rotate(-90deg); }
+  .ret-ring circle { fill: none; stroke-width: 12; }
+  .ret-ring .c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .ret-ring .c b { font-size: 28px; font-weight: 800; line-height: 1; }
+  .ret-ring .c span { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .legend { flex: 1; }
+  .legend div { display: flex; align-items: center; gap: 8px; font-weight: 700; min-height: 30px; }
+  .legend i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .legend b { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .slider-lab { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-weight: 700; font-size: 14px; color: var(--muted); }
+  .slider-lab b { color: var(--text); }
+  input[type=range] { width: 100%; margin: 12px 0 4px; accent-color: var(--green); min-height: 28px; }
+  .note { color: var(--dim); font-size: 12.5px; margin: 6px 0 0; }
+  .lrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 20px; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03)); border: 1px solid var(--stroke); text-align: left; }
+  .lrow + .lrow { margin-top: 10px; }
+  .lrow .main { flex: 1; min-width: 0; }
+  .lrow .w { font-weight: 800; font-size: 17px; }
+  .lrow .tr { color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lrow .st { font-size: 12.5px; font-weight: 800; }
+  .mini-ring { position: relative; width: 50px; height: 50px; flex: none; }
+  .mini-ring svg { transform: rotate(-90deg); }
+  .mini-ring circle { fill: none; stroke-width: 4.5; }
+  .mini-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+  .lgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lgrid .lrow { flex-direction: column; align-items: flex-start; margin: 0; }
+  .st-strong { color: var(--green); } .st-fading { color: var(--amber); } .st-forget { color: var(--red); } .st-new { color: var(--blue); }
+
+  /* floating robot */
+  .fab-robot { position: fixed; right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 24; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 34% 28%, #4A78F0, #0B2F7E 65%, #061A4D); box-shadow: 0 0 0 3px rgba(255,255,255,.12), 0 10px 28px rgba(27,75,192,.6); }
+  .fab-robot svg.robot { width: 40px; }
+  .tip { position: fixed; right: 84px; bottom: calc(110px + env(safe-area-inset-bottom)); z-index: 24; max-width: 230px; padding: 10px 34px 10px 12px; border-radius: 16px 16px 4px 16px; font-size: 13px; font-weight: 700; }
+  .tip button { position: absolute; top: 2px; right: 2px; width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 18px; }
+
+  /* sheet */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(2,5,15,.62); display: none; z-index: 40; }
+  .sheet { position: fixed; left: 50%; bottom: 0; width: 100%; max-width: 560px; z-index: 41; border-radius: 28px 28px 0 0; padding: 18px 18px calc(24px + env(safe-area-inset-bottom)); max-height: 88vh; overflow: auto; transform: translate(-50%, 105%); transition: transform .28s var(--ease); background: #0E1734; }
+  .sheet.open { transform: translate(-50%, 0); }
+  .sheet .handle { width: 42px; height: 5px; border-radius: 9px; background: var(--stroke-2); margin: -6px auto 14px; }
+  .field { width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--stroke-2); background: rgba(255,255,255,.05); outline: none; font-size: 16px; }
+  .field:focus { border-color: var(--focus); }
+  textarea.field { min-height: 120px; resize: vertical; line-height: 1.45; }
+  .opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; text-align: left; padding: 12px 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--stroke); font-weight: 700; }
+  .opt .ic { width: 28px; text-align: center; font-size: 20px; color: var(--gold); flex: none; }
+  .opt small { display: block; color: var(--muted); font-weight: 600; }
+  .opt.sel { border-color: rgba(247,192,74,.65); background: rgba(247,192,74,.10); }
+  .opt.good { border-color: var(--green); background: rgba(60,203,143,.14); }
+  .opt.bad { border-color: var(--red); background: rgba(255,107,107,.14); }
+  .opt.good::after { content: "✓"; margin-left: auto; font-weight: 800; color: var(--green); }
+  .opt.bad::after { content: "✕"; margin-left: auto; font-weight: 800; color: var(--red); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 44px; padding: 0 15px; border-radius: 99px; background: var(--surface); border: 1px solid var(--stroke); font-weight: 700; }
+  .chip.in { background: rgba(247,192,74,.16); border-color: rgba(247,192,74,.6); color: var(--gold); }
+  .w-big { font-size: 32px; font-weight: 800; }
+  .ipa { color: var(--muted); font-style: italic; }
+  .kv { margin: 12px 0 4px; }
+  .kv dt { font-size: 11.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--rose); }
+  .kv dd { margin: 3px 0 12px; }
+  .checkrow { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--stroke); }
+  .checkrow input { width: 22px; height: 22px; accent-color: var(--crimson); }
+  .menu-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; text-align: left; font-weight: 700; border-bottom: 1px solid var(--stroke); }
+  .menu-row:last-child { border-bottom: 0; }
+  .menu-row .chev { margin-left: auto; color: var(--muted); }
+  .notif { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--stroke); width: 100%; text-align: left; }
+  .notif:last-child { border-bottom: 0; }
+
+  /* games */
+  .game-top { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .game-top h3 { flex: 1; }
+  .qcard { margin-top: 14px; text-align: center; padding: 22px 18px; }
+  .tiles2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .mtile { min-height: 62px; padding: 10px; border-radius: 16px; background: var(--surface); border: 1px solid var(--stroke); font-weight: 700; }
+  .mtile.sel { border-color: var(--gold); background: rgba(247,192,74,.12); }
+  .mtile.done { visibility: hidden; }
+  .mtile.bad { border-color: var(--red); background: rgba(255,107,107,.14); animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+  .slots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 54px; margin: 16px 0; }
+  .letter { width: 44px; height: 50px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--stroke); font-weight: 800; font-size: 20px; }
+  .slot { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .ai-reply { margin-top: 12px; padding: 14px; border-radius: 18px; background: rgba(91,140,255,.10); border: 1px solid rgba(91,140,255,.3); white-space: pre-wrap; }
+  .result-hero { text-align: center; margin-top: 20px; }
+  .result-hero .orb-wrap { width: 170px; height: 170px; }
+  .result-hero .orb { inset: 12px; }
+  .result-hero .orb svg.robot { width: 92px; }
+
+  /* chat */
+  .chat-head { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .chat { display: flex; flex-direction: column; gap: 8px; padding: 12px 0 96px; }
+  .msg { max-width: 86%; padding: 11px 14px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.me { align-self: flex-end; background: linear-gradient(180deg, #E52A4E, var(--crimson-2)); color: #fff; border-bottom-right-radius: 6px; }
+  .msg.bot { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--stroke); border-bottom-left-radius: 6px; }
+  .msg.err { align-self: center; background: rgba(255,107,107,.12); color: #FFB3B3; font-size: 13.5px; }
+  .chat-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); width: calc(100% - 20px); max-width: 520px; padding: 8px; border-radius: 26px; display: flex; gap: 8px; z-index: 25; }
+  .chat-bar textarea { flex: 1; resize: none; height: 48px; max-height: 120px; padding: 12px 14px; border-radius: 18px; border: 1px solid var(--stroke); background: rgba(255,255,255,.05); outline: none; font-size: 16px; }
+  .chat-bar textarea:focus { border-color: var(--focus); }
+  .chat-bar button { width: 52px; border-radius: 18px; background: linear-gradient(180deg, #E52A4E, var(--crimson-2)); color: #fff; display: grid; place-items: center; }
+  .typing span { display: inline-block; width: 7px; height: 7px; margin: 0 2px; border-radius: 50%; background: var(--muted); animation: dot 1s infinite; }
+  .typing span:nth-child(2) { animation-delay: .15s } .typing span:nth-child(3) { animation-delay: .3s }
+  @keyframes dot { 0%,100% { opacity: .3 } 50% { opacity: 1 } }
+
+  /* onboarding */
+  .progress { height: 6px; background: rgba(255,255,255,.08); border-radius: 9px; overflow: hidden; margin-top: 10px; }
+  .progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--crimson)); border-radius: 9px; transition: width .3s; }
+  .step { font-size: 12px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--rose); margin-top: 18px; }
+  .ob-hero { display: flex; gap: 14px; align-items: center; margin-top: 14px; }
+  .ob-hero .orb-wrap { width: 120px; height: 120px; margin: 0; flex: none; }
+  .ob-hero .orb { inset: 6px; }
+  .ob-hero .orb svg.robot { width: 70px; }
+  .bubble { position: relative; padding: 12px 14px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--stroke); }
+
+  /* toast */
+  .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 180px); background: #141F44; color: #fff; border: 1px solid var(--stroke-2); box-shadow: 0 10px 30px rgba(0,0,0,.4); padding: 11px 16px; text-align: center; width: max-content; border-radius: 14px; font-weight: 700; transition: transform .25s var(--ease); z-index: 60; max-width: calc(100% - 32px); }
+  .toast.show { transform: translate(-50%, 0); }
+
+  /* ILTL Level Test — separate black/white/red section */
+  body.iltl-mode { background: #0a0a0a; }
+  body.iltl-mode::before { display: none; }
+  body.iltl-mode .top, body.iltl-mode .fab-robot, body.iltl-mode .tip { display: none !important; }
+  .iltl-wrap { color: #f2f2f2; padding: 18px 2px 40px; position: relative; }
+  .iltl-wrap > img:first-of-type { max-width: 340px; margin: 8px auto 0; }
+  .iltl-x { position: absolute; right: 0; top: 10px; color: #bbb; z-index: 2; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+  .iltl-h { color: #fff; font-size: 24px; margin: 18px 0 6px; }
+  .iltl-p { color: #c9c9c9; font-size: 14.5px; line-height: 1.5; }
+  .iltl-levels { display: flex; gap: 6px; margin: 14px 0 22px; flex-wrap: wrap; }
+  .iltl-levels span, .iltl-tag { background: #1d1d1d; border: 1px solid #3a3a3a; color: #fff; border-radius: 8px; padding: 4px 9px; font-weight: 800; font-size: 12.5px; }
+  .iltl-btn { background: #d0021b !important; box-shadow: none !important; border-radius: 14px !important; }
+  .iltl-top { display: flex; align-items: center; gap: 10px; color: #bbb; font-size: 13.5px; }
+  .iltl-top .iltl-x { position: static; order: 3; margin-left: auto; }
+  .iltl-mini { width: 74px; border-radius: 8px; }
+  .iltl-bar { flex: 1; height: 7px; background: #262626; border-radius: 9px; overflow: hidden; margin: 12px 0 16px; }
+  .iltl-bar i { display: block; height: 100%; background: linear-gradient(90deg, #d0021b, #ff3b4f); border-radius: 9px; transition: width .3s; }
+  .iltl-q { color: #fff; font-size: 20px; line-height: 1.4; margin: 12px 0 16px; }
+  .iltl-opt { background: #161616 !important; border-color: #333 !important; color: #f2f2f2 !important; }
+  .iltl-opt.sel { border-color: #d0021b !important; background: #2a0a0f !important; }
+  .iltl-result { margin: 16px 0 6px; border: 1.5px solid #d0021b; border-radius: 18px; padding: 16px; text-align: center; background: radial-gradient(circle at 50% 0, #2a0a0f, #111); }
+  .iltl-result span { display: block; color: #aaa; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; }
+  .iltl-result b { display: block; font-size: 56px; line-height: 1.1; color: #fff; font-style: italic; }
+  .iltl-result em { color: #ff6b7a; font-style: normal; font-weight: 700; }
+  .iltl-row { display: flex; align-items: center; gap: 10px; }
+  .iltl-row .iltl-bar { margin: 7px 0; }
+  .iltl-row b { color: #fff; width: 32px; text-align: right; font-size: 14px; }
+  .iltl-row small { color: #4cd47a; width: 64px; font-size: 12px; }
+
+  @media (min-width: 768px) { .wrap { padding: 0 24px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7C04A"/><stop offset="1" stop-color="#E52A4E"/></linearGradient>
+</defs></svg>
+<header class="top" id="top"><div class="top-in">
+  <div class="cap glass" style="padding:3px">
+    <button class="icon-btn" id="menuBtn" aria-label="Menu"></button>
+  </div>
+  <div class="top-r">
+    <button class="icon-btn glass" id="bellBtn" aria-label="Notifications"></button>
+    <div class="pill xp glass" id="xpPill"></div>
+    <div class="pill flame" id="streakPill"></div>
+  </div>
+</div></header>
+
+<main class="wrap" id="app"></main>
+
+<nav class="tabs glass" id="tabs" aria-label="Main"></nav>
+<button class="fab-robot hide" id="fabRobot"></button>
+<div class="tip glass hide" id="tip"><span id="tipText"></span><button id="tipX" aria-label="Close">×</button></div>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="handle"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#070C1E"); tg.setBackgroundColor("#070C1E"); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
+
+const ICONS = {
+  home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
+  book: '<path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  dumbbell: '<path d="M6.5 6v12M17.5 6v12M3 9v6M21 9v6M6.5 12h11"/>',
+  archive: '<rect x="2" y="3" width="20" height="5" rx="1.5"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  flame: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.5-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  cap: '<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  checkc: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  play: '<path d="M7 4v16l13-8z"/>',
+  back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  volume: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  bulb: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  chevR: '<path d="m9 6 6 6-6 6"/>',
+  chevD: '<path d="m6 9 6 6 6-6"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  brain: '<path d="M12 5a3 3 0 1 0-5.9.8A4 4 0 0 0 4 13a4 4 0 0 0 3 6 3 3 0 0 0 5-1zM12 5a3 3 0 1 1 5.9.8A4 4 0 0 1 20 13a4 4 0 0 1-3 6 3 3 0 0 1-5-1z"/><path d="M12 5v13"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  sort: '<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>',
+  file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/>',
+  listplus: '<path d="M3 6h12M3 12h12M3 18h8M18 15v6M15 18h6"/>',
+  layers: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  link: '<path d="M9 17H7A5 5 0 0 1 7 7h2M15 7h2a5 5 0 1 1 0 10h-2M8 12h8"/>',
+  type: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+  headphones: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',
+  gap: '<rect x="3" y="8" width="18" height="8" rx="2"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+  shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  award: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/>',
+  chart: '<path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+};
+const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+
+const LANGS = { en: "🇬🇧 English", ru: "🇷🇺 Русский", ky: "🇰🇬 Кыргызча" };
+const LOCALE = { en: "en-GB", ru: "ru-RU", ky: "ky-KG" };
+const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+const LEVEL_NAMES = {
+  en: { A1: "Beginner", A2: "Elementary", B1: "Intermediate", B2: "Upper-intermediate", C1: "Advanced", C2: "Proficient" },
+  ru: { A1: "Начальный", A2: "Элементарный", B1: "Средний", B2: "Выше среднего", C1: "Продвинутый", C2: "В совершенстве" },
+  ky: { A1: "Башталгыч", A2: "Элементардык", B1: "Орто", B2: "Ортодон жогору", C1: "Жогорку", C2: "Эркин ээлик" },
+};
+const GOALS = {
+  ielts: ["🎓", { en: "IELTS / CEFR", ru: "IELTS / CEFR", ky: "IELTS / CEFR" }],
+  uni: ["🏛", { en: "University studies", ru: "Учёба в вузе", ky: "ЖОЖдо окуу" }],
+  talk: ["💬", { en: "Free conversation", ru: "Свободное общение", ky: "Эркин баарлашуу" }],
+  career: ["💼", { en: "Work & career", ru: "Работа и карьера", ky: "Жумуш жана карьера" }],
+  travel: ["✈️", { en: "Travel", ru: "Путешествия", ky: "Саякат" }],
+  media: ["📚", { en: "Books, films & internet", ru: "Книги, кино и интернет", ky: "Китептер, кино жана интернет" }],
+};
+const OBSTACLES = {
+  time: ["⏳", { en: "Not enough time", ru: "Не хватает времени", ky: "Убакыт жетишпейт" }],
+  forget: ["🧠", { en: "I forget words quickly", ru: "Быстро забываю слова", ky: "Сөздөрдү тез унутам" }],
+  fear: ["😶", { en: "I'm afraid to speak", ru: "Боюсь говорить", ky: "Сүйлөөгө тартынам" }],
+  grammar: ["📐", { en: "Grammar is hard", ru: "Грамматика даётся тяжело", ky: "Грамматика кыйын" }],
+  listen: ["🎧", { en: "Hard to understand by ear", ru: "Сложно понимать на слух", ky: "Угуп түшүнүү кыйын" }],
+  motivation: ["🔋", { en: "Lack of motivation", ru: "Не хватает мотивации", ky: "Мотивация жетишпейт" }],
+};
+// every string: [English, Русский, Кыргызча]
+const STR = {
+  tabHome: ["Home", "Главная", "Башкы"], tabCards: ["Cards", "Карточки", "Карточкалар"], tabAdd: ["Add", "Добавить", "Кошуу"],
+  tabPractice: ["Practice", "Практика", "Машыгуу"], tabLibrary: ["Library", "Хранилище", "Кампа"],
+  menu: ["Menu", "Меню", "Меню"], notifications: ["Notifications", "Уведомления", "Билдирмелер"],
+  hello: ["Hello", "Привет", "Салам"], friend: ["Friend", "Друг", "Дос"],
+  robotIntro: ["I'm <b>Invole</b>. I'll teach you English with a plan made for you.", "Я — <b>Invole</b>. Буду учить тебя английскому по плану, созданному для тебя.", "Мен — <b>Invole</b>. Англис тилин сага ылайыкталган план менен үйрөтөм."],
+  todayN: (a, b) => [`Today ${a}/${b}`, `Сегодня ${a}/${b}`, `Бүгүн ${a}/${b}`],
+  hNoWords: ["Let's add your first words", "Добавим твои первые слова", "Алгачкы сөздөрүңдү кошолу"],
+  hDue: n => [`${n} words are waiting for review`, `${n} слов ждут повторения`, `${n} сөз кайталоону күтүүдө`],
+  hNew: n => [`${n} new words are ready to learn`, `${n} новых слов готовы к изучению`, `${n} жаңы сөз үйрөнүүгө даяр`],
+  hFree: ["No reviews due — practise freely if you like", "Повторять пока нечего — можно потренироваться", "Азыр кайталоо жок — кааласаң, эркин машыгып ал"],
+  qLeft: n => [`«${n} more words to today's goal.»`, `«До цели дня осталось ${n} слов.»`, `«Бүгүнкү максатка ${n} сөз калды.»`],
+  qDone: ["«Today's goal is done — great job!»", "«Цель дня выполнена — отлично!»", "«Бүгүнкү максат аткарылды — азаматсың!»"],
+  nextNow: ["Next review: now", "Следующее повторение: сейчас", "Кийинки кайталоо: азыр"],
+  nextIn: w => [`Next review: ${w} (spaced repetition)`, `Следующее повторение: ${w} (интервальное)`, `Кийинки кайталоо: ${w} (аралыктуу)`],
+  ctaAdd: ["Add words", "Добавить слова", "Сөз кошуу"], ctaReview: n => [`Start review · ${n}`, `Начать повторение · ${n}`, `Кайталоону баштоо · ${n}`],
+  ctaQuick: ["Quick practice", "Быстрая тренировка", "Тез машыгуу"], addNew: ["Add a new word", "Добавить новое слово", "Жаңы сөз кошуу"],
+  streakN: n => [`${n}-day streak`, `Серия: ${n} дн.`, `${n} күндүк катар`], streakSaved: ["Today is saved", "Сегодня засчитано", "Бүгүн эсептелди"],
+  streakNot: ["Study today to keep it", "Позанимайся сегодня, чтобы не прервать", "Үзбөө үчүн бүгүн окуп ал"], badge: ["badge", "значок", "белги"],
+  plan: ["Daily plan", "План на день", "Күнүмдүк план"], newToday: ["New words", "Новые слова", "Жаңы сөздөр"], reviewsToday: ["Reviews", "Повторения", "Кайталоолар"],
+  lessonsAt: ["Lessons at", "Занятия в", "Сабак убактысы"],
+  sTotal: ["Total words", "Всего слов", "Бардык сөз"], sDue: ["To review", "Повторить", "Кайталоо"], sActive: ["Learning", "Изучаю", "Үйрөнүүдө"], sMastered: ["Mastered", "Освоено", "Өздөштүрүлдү"],
+  myTasks: ["My tasks", "Мои задачи", "Тапшырмаларым"], edit: ["Edit", "Изменить", "Өзгөртүү"], done: ["Done", "Готово", "Даяр"], addTask: ["Add task", "Добавить задачу", "Тапшырма кошуу"],
+  taskName: ["Task", "Задача", "Тапшырма"], taskPh: ["e.g. Read one page in English", "Например: прочитать страницу на английском", "Мисалы: англисче бир бет окуу"],
+  task1: ["Add 5 new words", "Добавить 5 новых слов", "5 жаңы сөз кошуу"], task2: n => [`Review ${n} words`, `Повторить ${n} слов`, `${n} сөз кайталоо`],
+  task3: ["Do one exercise", "Сделать одно упражнение", "Бир көнүгүү аткаруу"], task4: ["Talk with Invole", "Поговорить с Invole", "Invole менен сүйлөшүү"],
+  allDone: ["All tasks done today!", "Все задачи на сегодня выполнены!", "Бүгүнкү тапшырмалардын баары аткарылды!"],
+  // cards
+  extraNote: ["Extra review: your schedule, progress and XP don't change.", "Дополнительное повторение: расписание, прогресс и XP не меняются.", "Кошумча кайталоо: график, прогресс жана XP өзгөрбөйт."],
+  extra: ["extra", "доп.", "кошумча"], hintBtn: ["Hint", "Подсказка", "Жардам"], answer: ["Answer", "Ответ", "Жооп"],
+  again: ["Again", "Снова", "Кайра"], hard: ["Hard", "Трудно", "Кыйын"], good: ["Good", "Хорошо", "Жакшы"], easy: ["Easy", "Легко", "Оңой"],
+  forgot: ["Forgot", "Забыл", "Унуттум"], knew: ["I knew it", "Знал", "Билчүмүн"],
+  sessDone: ["Review complete!", "Повторение завершено!", "Кайталоо бүттү!"], reviewedN: n => [`Reviewed: ${n}`, `Повторено: ${n}`, `Кайталанды: ${n}`],
+  rememberedP: p => [`Remembered: ${p}%`, `Вспомнил: ${p}%`, `Эстеди: ${p}%`],
+  noCards: ["No cards yet", "Пока нет карточек", "Азырынча карточка жок"], noCardsSub: ["Add words — they'll appear here for spaced review.", "Добавь слова — они появятся здесь для интервального повторения.", "Сөз кош — алар бул жерде аралыктуу кайталоо үчүн чыгат."],
+  revDir: ["Show first", "Сначала показывать", "Алгач көрсөтүү"], dirEn: ["English word", "Английское слово", "Англисче сөз"], dirTr: ["Translation", "Перевод", "Котормо"],
+  shuffle: ["Shuffle", "Перемешать", "Аралаштыруу"], endSession: ["End session", "Завершить", "Бүтүрүү"],
+  uMin: n => [`${n} min`, `${n} мин`, `${n} мүн`], uHour: n => [`${n} h`, `${n} ч`, `${n} саат`], uDay: n => [`${n} d`, `${n} дн`, `${n} күн`], uMon: n => [`${n} mo`, `${n} мес`, `${n} ай`],
+  inX: w => [`in ${w}`, `через ${w}`, `${w} кийин`], now: ["now", "сейчас", "азыр"],
+  // add
+  newCard: ["New card", "Новая карточка", "Жаңы карточка"], addPh: ["Type a word or phrase", "Введи слово или фразу", "Сөз же сөз айкашын жаз"],
+  addHint: ["Type in English (or a translation) — the meaning, example and synonyms are filled in for you.", "Пиши по-английски (или перевод) — значение, пример и синонимы подставятся сами.", "Англисче (же котормосун) жаз — мааниси, мисал жана синонимдер өзү толтурулат."],
+  toFolder: ["Folder", "Папка", "Папка"], byLevel: ["By level", "По уровню", "Деңгээл боюнча"], fromText: ["Text", "Текст", "Текст"], fromList: ["List", "Список", "Тизме"],
+  recent: ["Recently added", "Недавно добавленные", "Акыркы кошулгандар"], notFound: ["Not in the dictionary yet", "Пока нет в словаре", "Азырынча сөздүктө жок"],
+  textTitle: ["Words from a text", "Слова из текста", "Тексттен сөздөр"], textPh: ["Paste an English text…", "Вставь английский текст…", "Англисче текстти кой…"],
+  listTitle: ["Add a list", "Добавить список", "Тизме кошуу"], listPh: ["One word per line, or separated by commas", "Каждое слово с новой строки или через запятую", "Ар бир сөз жаңы саптан же үтүр менен"],
+  findWords: ["Find words", "Найти слова", "Сөздөрдү табуу"], addSel: n => [`Add selected (${n})`, `Добавить выбранные (${n})`, `Тандалгандарды кошуу (${n})`],
+  foundN: n => [`Found in the dictionary: ${n}`, `Найдено в словаре: ${n}`, `Сөздүктөн табылды: ${n}`], skipped: ["Not in the dictionary:", "Нет в словаре:", "Сөздүктө жок:"],
+  addedN: n => [`Added: ${n} · +${n * 2} XP`, `Добавлено: ${n} · +${n * 2} XP`, `Кошулду: ${n} · +${n * 2} XP`],
+  forLevel: lv => [`Words for level ${lv}`, `Слова уровня ${lv}`, `${lv} деңгээлдеги сөздөр`], tapWord: ["Tap a word to see full information.", "Нажми на слово — появится полная информация.", "Сөздү бас — толук маалымат чыгат."],
+  // folders
+  folders: ["Folders", "Папки", "Папкалар"], allFolders: ["All folders", "Все папки", "Бардык папкалар"], newFolder: ["New folder", "Новая папка", "Жаңы папка"],
+  newFolderName: ["New folder name", "Название новой папки", "Жаңы папканын аты"], rename: ["Rename", "Переименовать", "Атын өзгөртүү"], del: ["Delete", "Удалить", "Өчүрүү"],
+  newName: ["New name", "Новое название", "Жаңы аты"], save: ["Save", "Сохранить", "Сактоо"], no: ["No", "Нет", "Жок"], yesDel: ["Yes, delete", "Да, удалить", "Ооба, өчүр"],
+  delQ: n => [`Delete the folder «${n}» and its words?`, `Удалить папку «${n}» вместе со словами?`, `«${n}» папкасын сөздөрү менен өчүрөсүңбү?`],
+  chooseFolder: ["Choose a folder", "Выбери папку", "Папка танда"], defFolder: ["My words", "Мои слова", "Менин сөздөрүм"], words: ["words", "слов", "сөз"],
+  // word sheet
+  definition: ["Definition", "Определение", "Аныктама"], example: ["Example", "Пример", "Мисал"], synonyms: ["Synonyms", "Синонимы", "Синонимдер"],
+  remove: ["Remove", "Убрать", "Алып салуу"], close: ["Close", "Закрыть", "Жабуу"], inFolder: ["In folder", "В папке", "Папкада"], add: ["Add", "Добавить", "Кошуу"],
+  added: w => [`«${w}» added · +2 XP`, `«${w}» добавлено · +2 XP`, `«${w}» кошулду · +2 XP`], memory: ["Memory", "Память", "Эс"],
+  nextRev: ["Next review", "Следующее повторение", "Кийинки кайталоо"],
+  // practice
+  practiceTitle: ["Practice", "Упражнения", "Көнүгүүлөр"], practiceSub: ["Recall your words and put them to use.", "Вспоминай слова и используй их.", "Сөздөрүңдү эсте жана колдон."],
+  iltlSub: ["Separate level test · A1–C2", "Отдельный тест уровня · A1–C2", "Өзүнчө деңгээл тести · A1–C2"], lastIltl: s => [`Last result: ${s}/24`, `Последний результат: ${s}/24`, `Акыркы жыйынтык: ${s}/24`],
+  exSentence: [["Make a sentence", "Use the word in your own sentence — Invole checks it."], ["Составь предложение", "Используй слово в своём предложении — Invole проверит."], ["Сүйлөм түз", "Сөздү өз сүйлөмүңдө колдон — Invole текшерет."]],
+  exQuiz: [["Quiz", "Pick the right answer of four."], ["Викторина", "Выбери верный ответ из четырёх."], ["Викторина", "Төрт жооптон туурасын тап."]],
+  exGap: [["Fill the gap", "Type the word that fits the sentence."], ["Заполни пропуск", "Впиши слово, подходящее к предложению."], ["Боштукту толтур", "Сүйлөмгө туура келген сөздү жаз."]],
+  exMatch: [["Match", "Pair words with their meanings."], ["Пары", "Соедини слова и значения."], ["Жуптар", "Сөздөрдү маанилери менен жупта."]],
+  exSpell: [["Spell it", "Build the word from letters."], ["Собери слово", "Составь слово из букв."], ["Сөз түз", "Тамгалардан сөз түз."]],
+  exListen: [["Listen & type", "Listen and write what you hear."], ["Слушай и пиши", "Послушай и напиши, что услышал."], ["Ук жана жаз", "Угуп, укканыңды жаз."]],
+  needWords: n => [`Add at least ${n} words`, `Добавь минимум ${n} слова`, `Жок дегенде ${n} сөз кош`], needAI: ["Opens from the Telegram bot", "Доступно из Telegram-бота", "Telegram боттон ачылат"],
+  noSound: ["Sound isn't available here", "Звук здесь недоступен", "Бул жерде үн жок"], free: ["Unlimited · free", "Без ограничений · бесплатно", "Чексиз · акысыз"],
+  qMeaning: ["what does it mean?", "как переводится?", "котормосу кайсы?"], qWord: ["which English word?", "как по-английски?", "англисчеси кайсы?"],
+  qDef: ["Which word matches the definition?", "Какое слово подходит к определению?", "Кайсы сөз аныктамага туура келет?"], qBlank: ["Fill in the gap:", "Заполни пропуск:", "Боштукту толтур:"],
+  matchSub: ["Match each English word with its meaning.", "Соедини английское слово с переводом.", "Англисче сөздү котормосу менен жупта."],
+  meaning: ["Meaning", "Перевод", "Котормосу"], tapLetters: ["Tap the letters", "Нажимай на буквы", "Тамгаларды бас"], skip: ["Skip", "Пропустить", "Өткөрүү"],
+  check: ["Check", "Проверить", "Текшерүү"], next: ["Next", "Дальше", "Кийинки"], typeHere: ["Type the word", "Напиши слово", "Сөздү жаз"],
+  listenAgain: ["Listen again", "Прослушать ещё", "Дагы угуу"], slow: ["Slower", "Медленнее", "Жайыраак"],
+  correct: ["Correct!", "Верно!", "Туура!"], tryAgain: ["Try again", "Попробуй ещё", "Дагы аракет кыл"], answerIs: w => [`Answer: ${w}`, `Ответ: ${w}`, `Жооп: ${w}`],
+  letters: n => [`${n} letters`, `${n} букв`, `${n} тамга`], great: ["Great result!", "Отличный результат!", "Мыкты жыйынтык!"], goodRes: ["Good! Let's practise again", "Хорошо! Потренируемся ещё", "Жакшы! Дагы машыгабыз"],
+  toPractice: ["Exercises", "Упражнения", "Көнүгүүлөр"], playAgain: ["Again", "Ещё раз", "Дагы"], sendBot: ["Send result to the bot", "Отправить результат боту", "Жыйынтыкты ботко жөнөтүү"],
+  sentPh: w => [`Write a sentence with «${w}»…`, `Напиши предложение со словом «${w}»…`, `«${w}» сөзү менен сүйлөм жаз…`],
+  sentAsk: (w, s) => [`Check my sentence with the word "${w}": "${s}". Is it correct? Give a corrected version and one short tip.`, `Проверь моё предложение со словом "${w}": "${s}". Оно правильное? Дай исправленный вариант и один короткий совет.`, `"${w}" сөзү менен сүйлөмүмдү текшер: "${s}". Туурабы? Оңдолгон вариантын жана бир кыска кеңеш бер.`],
+  // library
+  libTitle: ["Library", "Хранилище", "Кампа"], libSub: ["Manage your words by folder and by memory.", "Управляй словами по папкам и по памяти.", "Сөздөрүңдү папка жана эс боюнча башкар."],
+  search: ["Search a word or translation…", "Поиск слова или перевода…", "Сөз же котормо издөө…"], vMemory: ["Memory", "Память", "Эс"], vList: ["List", "Список", "Тизме"], vGrid: ["Grid", "Сетка", "Тор"],
+  sortAZ: ["A → Z", "А → Я", "А → Я"], sortNew: ["Newest", "Новые", "Жаңылары"], sortWeak: ["Weakest memory", "Слабая память", "Начар эсте"],
+  fAll: ["All words", "Все слова", "Бардык сөздөр"], fDue: ["Needs review", "Нужно повторить", "Кайталоо керек"], fLearning: ["Learning", "Изучаю", "Үйрөнүүдө"], fMastered: ["Mastered", "Освоено", "Өздөштүрүлдү"],
+  retention: ["remembered", "запомнено", "эсте"], stStrong: ["Strong", "Прочно", "Бекем"], stFading: ["Fading", "Слабеет", "Солгундоодо"], stForget: ["Forgetting", "Забывается", "Унутулууда"], stNew: ["New", "Новое", "Жаңы"],
+  ifNoReview: ["If you don't review", "Если не повторять", "Кайталабасаң"], todayW: ["today", "сегодня", "бүгүн"], inDays: n => [`in ${n} d`, `через ${n} дн`, `${n} күндөн кийин`],
+  estimate: ["The percentages are an estimate based on your review schedule.", "Проценты — оценка на основе расписания повторений.", "Пайыздар — кайталоо графигине негизделген болжолдуу баа."],
+  libEmpty: ["Your library is empty", "Хранилище пусто", "Кампа бош"], nothingFound: ["Nothing found", "Ничего не найдено", "Эч нерсе табылган жок"],
+  // profile & menu
+  profile: ["Profile", "Профиль", "Профиль"], goal: ["Goal", "Цель", "Максат"], level: ["Level", "Уровень", "Деңгээл"], selfLbl: ["self-selected", "выбран самостоятельно", "өзү тандаган"],
+  difficulties: ["Difficulties", "Трудности", "Кыйынчылыктар"], language: ["Language", "Язык", "Тил"],
+  studyTime: ["Study time", "Время занятий", "Сабак убактысы"], once: ["Once a day", "1 раз в день", "Күнүнө 1 жолу"], twice: ["Twice a day", "2 раза в день", "Күнүнө 2 жолу"],
+  chooseTimes: n => [`Choose a time (${n}):`, `Выбери время (${n}):`, `Убакыт танда (${n}):`], addTime: ["Add", "Добавить", "Кошуу"],
+  synced: ["Synced with the bot: reminders come at this time.", "Синхронизировано с ботом: напоминания придут в это время.", "Бот менен шайкештелди: эскертмелер ушул убакта келет."],
+  remindBot: ["The Telegram bot sends the reminders.", "Напоминания присылает Telegram-бот.", "Эскертмелерди Telegram бот жөнөтөт."],
+  reset: ["Clear my data", "Очистить данные", "Маалыматтарды тазалоо"], resetQ: ["Delete all data on this device?", "Удалить все данные на этом устройстве?", "Бул түзмөктөгү бардык маалымат өчүрүлсүнбү?"], yesClear: ["Yes, clear", "Да, очистить", "Ооба, тазала"],
+  changeGoal: ["Change goal", "Сменить цель", "Максатты өзгөртүү"],
+  noServer: ["Can't reach the server", "Нет связи с сервером", "Сервер менен байланыш жок"],
+  nDue: n => [`${n} words are due for review`, `${n} слов пора повторить`, `${n} сөздү кайталоо убагы келди`], nLesson: t => [`Your lesson time: ${t}`, `Время занятия: ${t}`, `Сабак убактың: ${t}`],
+  nTest: ["Not sure about your level? Take the ILTL Level Test", "Не уверен в уровне? Пройди ILTL Level Test", "Деңгээлиңе ишенбейсиңби? ILTL Level Test тапшыр"],
+  nChat: ["Tap the robot to practise English with AI", "Нажми на робота — потренируй английский с AI", "Роботту бас — AI менен англисче машык"], nNone: ["No new notifications", "Новых уведомлений нет", "Жаңы билдирме жок"],
+  tipPractice: ["Practice time! Start with «Make a sentence» — use the word, not just recall it.", "Время практики! Начни с «Составь предложение» — используй слово, а не только вспоминай.", "Машыгуу убактысы! «Сүйлөм түз» менен башта — сөздү эстеп эле койбо, колдон."],
+  tipLibrary: ["Words with a low % are fading — review them first.", "Слова с низким % забываются — повтори их первыми.", "Пайызы төмөн сөздөр унутулууда — аларды биринчи кайтала."],
+  askRobot: ["Ask Invole", "Спросить Invole", "Invole'дан суроо"],
+  mascotTitle: ["Choose your friend", "Выбери своего друга", "Досуңду танда"], changeLook: ["Change friend", "Сменить друга", "Досту алмаштыруу"],
+  mascotSub: ["Your friend helps you learn and chats with you. Pick any look — you can change it anytime.", "Друг помогает учиться и общается с тобой. Выбери любой облик — его можно сменить в любой момент.", "Досуң үйрөнүүгө жардам берип, сени менен сүйлөшөт. Каалаган келбетти танда — каалаган убакта алмаштырса болот."],
+  // onboarding
+  step1Lang: ["Step 1 · Language", "Шаг 1 · Язык", "1-кадам · Тил"], step1Goal: ["Step 1 · Goal", "Шаг 1 · Цель", "1-кадам · Максат"], goalQ: ["What is your main goal?", "Какая у тебя главная цель?", "Негизги максатың эмне?"],
+  step1Level: ["Step 1 · Level", "Шаг 1 · Уровень", "1-кадам · Деңгээл"], levelQ: ["What is your English level?", "Какой у тебя уровень английского?", "Англис тилиң кайсы деңгээлде?"],
+  dontKnow: ["I don't know — take the ILTL Level Test", "Не знаю — пройти ILTL Level Test", "Билбейм — ILTL Level Test тапшырам"], dontKnowSub: ["24 questions, A1–C2, about 8 minutes", "24 вопроса, A1–C2, около 8 минут", "24 суроо, A1–C2, болжол менен 8 мүнөт"],
+  haveEfset: ["I have an EF SET score", "У меня есть балл EF SET", "EF SET балым бар"], haveEfsetSub: ["Enter your score from efset.org", "Введи балл с efset.org", "efset.org баллыңды киргиз"],
+  cont: ["Continue", "Продолжить", "Улантуу"], step1Obs: ["Step 1 · Difficulties", "Шаг 1 · Трудности", "1-кадам · Кыйынчылыктар"], obsQ: ["What gets in the way?", "Что тебе мешает?", "Сага эмне тоскоол болот?"],
+  obsSub: ["Choose several — we'll adapt your plan.", "Выбери несколько — подстроим план под тебя.", "Бир нечесин танда — планыңды ага ылайыктайбыз."],
+  step2: ["Step 2 · Folder", "Шаг 2 · Папка", "2-кадам · Папка"], folderQ: ["Name your first folder", "Назови свою первую папку", "Биринчи папкаңа ат кой"],
+  folderSub: ["You'll collect new words here.", "Сюда будешь собирать новые слова.", "Жаңы сөздөрдү ушул жерге чогултасың."], eg: ["e.g.", "Например:", "Мисалы:"], createFolder: ["Create folder", "Создать папку", "Папка түзүү"],
+  // ILTL
+  iltlIntro: ["24 questions, 4 for each level from A1 to C2. About 8 minutes. You get a result for every level separately.", "24 вопроса, по 4 на каждый уровень от A1 до C2. Около 8 минут. Результат — отдельно по каждому уровню.", "24 суроо, A1ден C2ге чейин ар бир деңгээлге 4төн. Болжол менен 8 мүнөт. Жыйынтык ар бир деңгээл боюнча өзүнчө."],
+  startTest: ["Start the test", "Начать тест", "Тестти баштоо"], question: ["Question", "Вопрос", "Суроо"], yourLevel: ["Your level", "Твой уровень", "Сенин деңгээлиң"],
+  byLevelRes: ["Result by level", "Результат по уровням", "Деңгээлдер боюнча жыйынтык"], passed: ["passed", "пройден", "өттү"], total: ["Total", "Всего", "Жалпы"],
+  savedRes: ["Result saved to your profile", "Результат сохранён в профиле", "Жыйынтык профилиңе сакталды"], takeIltl: ["ILTL Level Test", "ILTL Level Test", "ILTL Level Test"],
+  // EF SET
+  efsetTitle: ["EF SET score", "Балл EF SET", "EF SET балы"], efsetEnter: ["Enter your EF SET score (0–100)", "Введи свой балл EF SET (0–100)", "EF SET балыңды киргиз (0–100)"],
+  efsetTake: ["Take the free EF SET test at efset.org ↗", "Пройти бесплатный тест EF SET на efset.org ↗", "efset.org сайтында акысыз EF SET тестин тапшыруу ↗"],
+  efsetBad: ["Enter a number from 0 to 100", "Введи число от 0 до 100", "0дөн 100гө чейинки сан киргиз"], efsetSet: (s, l) => [`EF SET ${s} → level ${l}`, `EF SET ${s} → уровень ${l}`, `EF SET ${s} → деңгээл ${l}`],
+  // chat
+  chatTitle: ["Invole · AI tutor", "Invole · AI-репетитор", "Invole · AI мугалим"], chatPh: ["Write a message…", "Напиши сообщение…", "Билдирүү жаз…"], back: ["Back", "Назад", "Артка"],
+  chatHi: ["Hi! I'm your English tutor. Ask me about words, grammar, or let's practise speaking.", "Привет! Я твой репетитор английского. Спрашивай про слова и грамматику или давай потренируем разговор.", "Салам! Мен сенин англис тили мугалимиңмин. Сөздөр, грамматика жөнүндө сура же сүйлөшүүнү машыгалы."],
+  q1: ["Explain a word from my folder", "Объясни слово из моей папки", "Папкамдагы бир сөздү түшүндүр"], q2: ["Check my sentence: ", "Проверь моё предложение: ", "Сүйлөмүмдү текшер: "],
+  q3: ["Let's have a short conversation", "Давай коротко поговорим по-английски", "Англисче кыскача сүйлөшөлү"], q4: ["Give me an IELTS speaking question", "Дай вопрос IELTS Speaking", "IELTS Speaking суроосун бер"],
+  aiOff: ["AI chat works when the app is opened from the Telegram bot.", "AI-чат работает, когда приложение открыто из Telegram-бота.", "AI чат колдонмо Telegram боттон ачылганда иштейт."],
+  aiErr: { not_configured: ["The AI tutor isn't set up yet (the administrator needs to add the API key).", "AI-репетитор ещё не настроен (администратору нужно добавить ключ API).", "AI мугалим азырынча жөндөлгөн эмес (администратор API ачкычын кошушу керек)."],
+    rate_limit: ["You've sent many messages this hour. Let's continue a bit later.", "Слишком много сообщений за час. Продолжим чуть позже.", "Бул саатта көп билдирүү жөнөттүң. Бир аздан кийин улантабыз."],
+    refusal: ["I can't help with that. Let's talk about English!", "С этим я не могу помочь. Давай поговорим об английском!", "Буга жардам бере албайм. Келчи, англис тили жөнүндө сүйлөшөлү!"],
+    busy: ["I couldn't answer right now. Please try again.", "Не получилось ответить. Попробуй ещё раз.", "Азыр жооп бере алган жокмун. Дагы аракет кыл."] },
+};
+
+const ALL = Object.entries(WORDS).flatMap(([lvl, ws]) => ws.map(w => ({ ...w, level: lvl })));
+const BY = Object.fromEntries(ALL.map(w => [w.w, w]));
+const TEST = LEVELS.flatMap(l => (window.LEVEL_TEST[l] || []).map(([q, opts, ans]) => ({ level: l, q, opts, ans })));
+const levelFromResults = per => { let r = "A1"; for (const l of LEVELS) { const c = per[l] || 0; if (c >= 3) r = l; else if (c <= 1) break; } return r; };
+const EFSET = [[30, "A1"], [40, "A2"], [50, "B1"], [60, "B2"], [70, "C1"], [100, "C2"]];
+const levelFromEfset = s => EFSET.find(([lim]) => s <= lim)[1];
+
+/* ───────── spaced repetition (same numbers as bot/srs.py) ───────── */
+const DAY = 86400, MASTERED = 21;
+const now = () => Math.floor(Date.now() / 1000);
+function schedule(ivl, g) {
+  ivl = +ivl || 0;
+  let n = g <= 0 ? 0 : g === 1 ? Math.max(1, ivl * 1.2) : g === 2 ? (ivl < 1 ? 1 : ivl * 2.5) : (ivl < 1 ? 3 : ivl * 3.5);
+  n = Math.min(Math.round(n * 100) / 100, 365);
+  return [n, now() + (n ? Math.round(n * DAY) : 600)];
+}
+const isNew = r => !r.due;
+const isDue = r => r.due > 0 && r.due <= now();
+const mastered = r => (+r.ivl || 0) >= MASTERED;
+function retention(r, at = now()) {
+  if (!r.due) return null;
+  const ivl = +r.ivl || 0, span = ivl > 0 ? ivl * DAY : DAY / 2, last = r.due - (ivl > 0 ? ivl * DAY : 600);
+  return Math.max(0, Math.min(1, Math.pow(0.9, Math.max(0, at - last) / span)));
+}
+const memState = (r, at) => { const R = retention(r, at); return R == null ? "new" : R >= .85 ? "strong" : R >= .7 ? "fading" : "forget"; };
+
+/* ───────── state ───────── */
+const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+const params = new URLSearchParams(location.search);
+const KEY = "itc_state_v1";
+const guessLang = () => { const c = ((tgUser && tgUser.language_code) || navigator.language || "").slice(0, 2); return LANGS[c] ? c : null; };
+let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+let S = Object.assign({
+  name: (tgUser && tgUser.first_name) || null, lang: LANGS[params.get("lang")] ? params.get("lang") : null,
+  goal: params.get("goal") || null, level: params.get("level") || null, obstacles: [], perDay: 1, times: ["20:00"], xp: 0,
+  folders: [], onboarded: !!params.get("level"), streak: 0, lastDay: null, days: [], testScore: null, testPer: null, efsetScore: null,
+  day: null, chat: [], ai: false, tasks: [], hiddenTasks: [], taskDone: null, addFolder: null, trLang: null,
+  libFolder: "all", libView: "memory", libSort: "az", libFilter: "all", revDir: "en", tipsOff: {},
+}, saved || {});
+if (tgUser) S.name = tgUser.first_name;
+if (S.lang && !LANGS[S.lang]) S.lang = null;
+if (S.testScore > 24) S.testScore = null;
+const L = () => S.lang || "en";
+const LI = () => ({ en: 0, ru: 1, ky: 2 })[L()];
+const T = (k, ...a) => { const v = STR[k]; return typeof v === "function" ? v(...a)[LI()] : v[LI()]; };
+const trLang = () => S.trLang || (L() === "ky" ? "ky" : "ru");
+const meaning = w => w[trLang()];
+const tr = w => (L() === "ru" || L() === "ky") ? w[L()] : null;
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const haptic = t => { try { tg && tg.HapticFeedback.notificationOccurred(t); } catch (e) {} };
+const tap = () => { try { tg && tg.HapticFeedback.impactOccurred("light"); } catch (e) {} };
+const dstr = (d = new Date()) => d.toDateString();
+const curStreak = () => (S.lastDay === dstr() || S.lastDay === dstr(new Date(Date.now() - 864e5))) ? S.streak || 0 : 0;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  $("#xpPill").innerHTML = `<span class="dot">${ic("star", "fill")}</span>${S.xp}`; $("#xpPill").setAttribute("aria-label", `${S.xp} XP`);
+  $("#streakPill").innerHTML = `<span class="dot">${ic("flame", "fill")}</span>${curStreak()}`; $("#streakPill").setAttribute("aria-label", T("streakN", curStreak()));
+  const n = notifications().length, b = $("#bellBtn .badge"); if (b) { b.textContent = n; b.classList.toggle("hide", !n); }
+}
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1900); }
+function today() { const d = dstr(); if (!S.day || S.day.d !== d) S.day = { d, added: 0, reviewed: 0, games: 0, chat: 0 }; return S.day; }
+function bump(k, n = 1) { today()[k] += n; save(); }
+function markActive() {
+  const d = dstr();
+  if (S.lastDay !== d) { S.streak = S.lastDay === dstr(new Date(Date.now() - 864e5)) ? (S.streak || 0) + 1 : 1; S.lastDay = d; }
+  if (!S.days.includes(d)) S.days = [...S.days, d].slice(-60);
+}
+function addXP(n) { S.xp += n; markActive(); save(); }
+const goalName = g => GOALS[g] ? `${GOALS[g][0]} ${GOALS[g][1][L()]}` : "—";
+const levelName = lv => LEVEL_NAMES[L()][lv] || "";
+const openLink = url => { if (tg && tg.openLink) tg.openLink(url); else window.open(url, "_blank", "noopener"); };
+const allWords = () => S.folders.flatMap(f => f.words.filter(x => BY[x.w]).map(x => ({ ...BY[x.w], ref: x, fid: f.id })));
+const reviewGoal = () => 10 * S.perDay;
+const fmtIvl = d => d < 1 / 24 ? T("uMin", Math.max(1, Math.round(d * 1440))) : d < 1 ? T("uHour", Math.round(d * 24)) : d < 30 ? T("uDay", Math.round(d)) : T("uMon", Math.round(d / 30));
+const fmtWhen = ts => { const s = ts - now(); return s <= 0 ? T("now") : T("inX", fmtIvl(s / DAY)); };
+const ring = (pct, size, sw, color, track = "rgba(255,255,255,.09)") => { const r = (size - sw) / 2, c = 2 * Math.PI * r;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="${track}" stroke-width="${sw}" fill="none"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="${color}" stroke-width="${sw}" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - Math.max(0, Math.min(1, pct)))}"/></svg>`; };
+const ST_COLOR = { strong: "var(--green)", fading: "var(--amber)", forget: "var(--red)", new: "var(--blue)" };
+const stLabel = s => T({ strong: "stStrong", fading: "stFading", forget: "stForget", new: "stNew" }[s]);
+const stClass = s => ({ strong: "st-strong", fading: "st-fading", forget: "st-forget", new: "st-new" }[s]);
+
+/* ───────── sync with the bot (only when opened inside Telegram from the bot's own server) ───────── */
+const API = { on: false };
+async function api(method, path, data) {
+  const r = await fetch("/api" + path, { method, headers: { "Content-Type": "application/json", "X-Init-Data": tg.initData }, body: data ? JSON.stringify(data) : undefined });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function sync(method, path, data) { if (!API.on) return Promise.resolve(null); return api(method, path, data).catch(() => { toast(T("noServer")); return null; }); }
+function syncProfile() { sync("POST", "/profile", { lang: S.lang, goal: S.goal, level: S.level, testScore: S.testScore ?? null, efsetScore: S.efsetScore ?? null, obstacles: S.obstacles, perDay: S.perDay, times: S.times, onboarded: S.onboarded }); }
+async function createFolder(name) {
+  let f = { id: Date.now(), name, words: [] };
+  if (API.on) { f = await sync("POST", "/folders", { name }); if (!f) return null; }
+  S.folders.push(f); save(); return f;
+}
+function addWord(fid, word, quiet) {
+  const f = S.folders.find(x => x.id === fid);
+  if (!f || f.words.some(x => x.w === word)) return false;
+  f.words.push({ w: word, ok: 0, bad: 0, ivl: 0, due: 0, added: now() }); addXP(2); bump("added");
+  sync("POST", `/folders/${fid}/words`, { word });
+  if (!quiet) { haptic("success"); toast(T("added", word)); }
+  return true;
+}
+async function targetFolder() {
+  let f = S.folders.find(x => x.id === S.addFolder) || S.folders[0];
+  if (!f) f = await createFolder(T("defFolder"));
+  if (f) S.addFolder = f.id;
+  return f;
+}
+
+/* ───────── mascots (animated SVG friends) ───────── */
+const mEyes = (y = 60, dx = 13, c = "#1B1F33", rx = 4.8, ry = 5.8) => `<g class="blink"><ellipse cx="${65 - dx}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/><ellipse cx="${65 + dx}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/><circle cx="${66.6 - dx}" cy="${y - 2.2}" r="1.7" fill="#fff"/><circle cx="${66.6 + dx}" cy="${y - 2.2}" r="1.7" fill="#fff"/></g>`;
+const mCheeks = (y = 71, dx = 23) => `<circle cx="${65 - dx}" cy="${y}" r="5" fill="#FF8FA8" opacity=".55"/><circle cx="${65 + dx}" cy="${y}" r="5" fill="#FF8FA8" opacity=".55"/>`;
+const mSmile = (y = 77, c = "#5A2A2A") => `<path d="M59 ${y}q6 5.5 12 0" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const mBody = (c, belly) => `<ellipse cx="50" cy="139" rx="9" ry="5" fill="${c}"/><ellipse cx="80" cy="139" rx="9" ry="5" fill="${c}"/>
+  <rect x="36" y="94" width="58" height="44" rx="22" fill="${c}"/>${belly ? `<ellipse cx="65" cy="118" rx="17" ry="14" fill="${belly}"/>` : ""}
+  <rect x="27" y="100" width="13" height="28" rx="6.5" fill="${c}" transform="rotate(14 33 102)"/>`;
+const mArm = c => `<g class="arm"><rect x="93" y="80" width="13" height="30" rx="6.5" fill="${c}" transform="rotate(22 99 108)"/><circle cx="110" cy="80" r="8" fill="${c}"/></g>`;
+const MASCOTS = {
+  robot: [["Robot", "Робот", "Робот"], `
+  <line x1="65" y1="18" x2="65" y2="30" stroke="#DCE4FA" stroke-width="4" stroke-linecap="round"/>
+  <circle class="bulb" cx="65" cy="14" r="7" fill="#FF5A7A"/>
+  <rect x="36" y="96" width="58" height="42" rx="14" fill="#E8EDFC"/>
+  <circle cx="65" cy="117" r="11" fill="#0A1A4A"/>
+  <path class="beat" d="M65 123s-6.5-3.8-6.5-8.2a3.6 3.6 0 0 1 6.5-2.1a3.6 3.6 0 0 1 6.5 2.1c0 4.4-6.5 8.2-6.5 8.2z" fill="#FF5A7A"/>
+  <rect x="26" y="102" width="13" height="28" rx="6.5" fill="#B8C5EC" transform="rotate(12 32 104)"/>
+  ${mArm("#B8C5EC")}
+  <rect x="24" y="28" width="82" height="64" rx="24" fill="#E8EDFC"/>
+  <rect x="33" y="38" width="64" height="44" rx="16" fill="#0A1A4A"/>
+  <g class="blink"><ellipse cx="52" cy="60" rx="6" ry="8" fill="#8FE3FF"/><ellipse cx="78" cy="60" rx="6" ry="8" fill="#8FE3FF"/>
+  <circle cx="54" cy="57" r="2" fill="#fff"/><circle cx="80" cy="57" r="2" fill="#fff"/></g>
+  <path d="M56 72q9 7 18 0" stroke="#FF7A90" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <rect x="18" y="52" width="8" height="18" rx="4" fill="#B8C5EC"/><rect x="104" y="52" width="8" height="18" rx="4" fill="#B8C5EC"/>`],
+  bear: [["Bear", "Мишка", "Аюу"], `
+  ${mBody("#C98B5A", "#F1D3B0")}${mArm("#C98B5A")}
+  <g class="ear-l"><circle cx="37" cy="34" r="14" fill="#C98B5A"/><circle cx="37" cy="34" r="7.5" fill="#E9B58C"/></g>
+  <g class="ear-r"><circle cx="93" cy="34" r="14" fill="#C98B5A"/><circle cx="93" cy="34" r="7.5" fill="#E9B58C"/></g>
+  <circle cx="65" cy="60" r="36" fill="#D69A68"/>
+  <ellipse cx="65" cy="74" rx="16" ry="12" fill="#F1D3B0"/>
+  ${mEyes(56, 14)}${mCheeks(68, 24)}
+  <ellipse cx="65" cy="69" rx="6" ry="4.4" fill="#3A2418"/>${mSmile(76, "#3A2418")}`],
+  mouse: [["Mouse", "Мышка", "Чычкан"], `
+  <path class="tail" d="M40 130c-18 4-26-8-20-18" stroke="#FF9FB6" stroke-width="4" fill="none" stroke-linecap="round"/>
+  ${mBody("#B9C2D8", "#E6EAF5")}${mArm("#B9C2D8")}
+  <g class="ear-l"><circle cx="31" cy="38" r="21" fill="#B9C2D8"/><circle cx="31" cy="38" r="13" fill="#FFB3C6"/></g>
+  <g class="ear-r"><circle cx="99" cy="38" r="21" fill="#B9C2D8"/><circle cx="99" cy="38" r="13" fill="#FFB3C6"/></g>
+  <ellipse cx="65" cy="64" rx="34" ry="31" fill="#C7CFE3"/>
+  ${mEyes(59, 13)}${mCheeks(71, 22)}
+  <circle cx="65" cy="72" r="4.5" fill="#FF6F91"/>
+  <path d="M50 74l-16-3M50 78l-16 2M80 74l16-3M80 78l16 2" stroke="#8A93AD" stroke-width="1.6" stroke-linecap="round"/>${mSmile(79)}`],
+  bunny: [["Bunny", "Зайка", "Коён"], `
+  ${mBody("#F2EEF8", "#FFFFFF")}${mArm("#F2EEF8")}
+  <g class="ear-l"><rect x="40" y="0" width="17" height="48" rx="8.5" fill="#F2EEF8" transform="rotate(-10 48 46)"/><rect x="44.5" y="7" width="8" height="34" rx="4" fill="#FFB3C6" transform="rotate(-10 48 46)"/></g>
+  <g class="ear-r"><rect x="73" y="0" width="17" height="48" rx="8.5" fill="#F2EEF8" transform="rotate(10 82 46)"/><rect x="77.5" y="7" width="8" height="34" rx="4" fill="#FFB3C6" transform="rotate(10 82 46)"/></g>
+  <circle cx="65" cy="66" r="33" fill="#FAF8FD"/>
+  ${mEyes(62, 13)}${mCheeks(73, 22)}
+  <path d="M61 71h8l-4 4z" fill="#FF6F91"/>
+  <path d="M65 75v4M59 79q6 5 12 0" stroke="#7A5A6A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <rect x="61.5" y="80" width="7" height="7" rx="1.5" fill="#fff" stroke="#E4DDEE"/>`],
+  cat: [["Kitty", "Котик", "Мышык"], `
+  <path class="tail" d="M92 130c18 2 24-14 16-26" stroke="#F4A04A" stroke-width="8" fill="none" stroke-linecap="round"/>
+  ${mBody("#F4A04A", "#FFE2C2")}${mArm("#F4A04A")}
+  <g class="ear-l"><path d="M33 46l4-30 22 16z" fill="#F4A04A"/><path d="M38 40l2-15 11 8z" fill="#FFB3C6"/></g>
+  <g class="ear-r"><path d="M97 46l-4-30-22 16z" fill="#F4A04A"/><path d="M92 40l-2-15-11 8z" fill="#FFB3C6"/></g>
+  <ellipse cx="65" cy="62" rx="35" ry="32" fill="#F7AE5E"/>
+  <path d="M58 33l2 9M65 31v10M72 33l-2 9" stroke="#D97F28" stroke-width="3" stroke-linecap="round"/>
+  ${mEyes(58, 14, "#2A3A1E", 5, 6.4)}${mCheeks(70, 24)}
+  <path d="M62 68h6l-3 3.5z" fill="#FF6F91"/>
+  <path d="M65 71.5q-3 5-7 3M65 71.5q3 5 7 3" stroke="#5A2A2A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M48 70l-17-3M48 74l-17 2M82 70l17-3M82 74l17 2" stroke="#C9772A" stroke-width="1.6" stroke-linecap="round"/>`],
+  panda: [["Panda", "Панда", "Панда"], `
+  <ellipse cx="50" cy="139" rx="9" ry="5" fill="#2A2D3A"/><ellipse cx="80" cy="139" rx="9" ry="5" fill="#2A2D3A"/>
+  <rect x="36" y="94" width="58" height="44" rx="22" fill="#F7F7FA"/>
+  <rect x="27" y="100" width="13" height="28" rx="6.5" fill="#2A2D3A" transform="rotate(14 33 102)"/>${mArm("#2A2D3A")}
+  <g class="ear-l"><circle cx="37" cy="33" r="13" fill="#2A2D3A"/></g><g class="ear-r"><circle cx="93" cy="33" r="13" fill="#2A2D3A"/></g>
+  <circle cx="65" cy="60" r="36" fill="#FFFFFF"/>
+  <ellipse cx="51" cy="58" rx="9" ry="11" fill="#2A2D3A" transform="rotate(25 51 58)"/><ellipse cx="79" cy="58" rx="9" ry="11" fill="#2A2D3A" transform="rotate(-25 79 58)"/>
+  ${mEyes(57, 13, "#FFFFFF", 3.4, 4)}${mCheeks(70, 25)}
+  <ellipse cx="65" cy="70" rx="5.5" ry="4" fill="#2A2D3A"/>${mSmile(76, "#2A2D3A")}`],
+  fox: [["Fox", "Лисичка", "Түлкү"], `
+  <g class="tail"><path d="M90 132c26 4 34-22 18-36c-2 14-10 22-22 26z" fill="#F07A3A"/><path d="M108 96c8 8 7 18 0 24c-1-9-2-16 0-24z" fill="#FFF4EA"/></g>
+  ${mBody("#F07A3A", "#FFF4EA")}${mArm("#F07A3A")}
+  <g class="ear-l"><path d="M31 48l2-34 26 20z" fill="#F07A3A"/><path d="M36 41l1-18 13 11z" fill="#3A2418"/></g>
+  <g class="ear-r"><path d="M99 48l-2-34-26 20z" fill="#F07A3A"/><path d="M94 41l-1-18-13 11z" fill="#3A2418"/></g>
+  <path d="M29 56c0-22 16-32 36-32s36 10 36 32c0 20-16 36-36 36s-36-16-36-36z" fill="#F58A48"/>
+  <path d="M29 60c10 2 20 8 36 26c16-18 26-24 36-26c-2 18-18 32-36 32s-34-14-36-32z" fill="#FFF4EA"/>
+  ${mEyes(57, 14)}
+  <ellipse cx="65" cy="74" rx="5" ry="3.8" fill="#2A1A12"/>${mSmile(80, "#2A1A12")}`],
+  penguin: [["Penguin", "Пингвин", "Пингвин"], `
+  <ellipse cx="52" cy="140" rx="10" ry="4.5" fill="#FFA62B"/><ellipse cx="78" cy="140" rx="10" ry="4.5" fill="#FFA62B"/>
+  <rect x="36" y="92" width="58" height="47" rx="23" fill="#24324F"/><ellipse cx="65" cy="118" rx="19" ry="18" fill="#F4F6FB"/>
+  <path d="M38 100c-10 8-12 20-8 28c5-4 8-12 10-22z" fill="#24324F"/>
+  <g class="arm"><path d="M93 106c4-10 12-20 20-24c1 10-6 22-17 28z" fill="#24324F"/></g>
+  <circle cx="65" cy="60" r="35" fill="#24324F"/>
+  <path d="M38 66c0-16 10-24 27-14c17-10 27-2 27 14c0 14-12 24-27 24s-27-10-27-24z" fill="#F4F6FB"/>
+  ${mEyes(62, 12)}${mCheeks(72, 20)}
+  <path d="M58 70h14l-7 7z" fill="#FFA62B"/>`],
+};
+const mascotKey = () => MASCOTS[S.mascot] ? S.mascot : "robot";
+const mascotGrid = () => `<div class="mascot-grid">${Object.entries(MASCOTS).map(([k, [n]]) => `<button data-mascot="${k}" class="${mascotKey() === k ? "in" : ""}" aria-pressed="${mascotKey() === k}">${mascotSvg(k)}<span>${n[LI()]}</span></button>`).join("")}</div>`;
+function bindMascotGrid(root, after) {
+  root.querySelectorAll("[data-mascot]").forEach(b => b.onclick = () => {
+    S.mascot = b.dataset.mascot; save(); haptic("light"); $("#fabRobot").innerHTML = mascotSvg(); after();
+  });
+}
+function mascotSheet(after) {
+  sheet(`<h3 id="sheetTitle">${T("mascotTitle")}</h3><p class="muted" style="margin:6px 0 0">${T("mascotSub")}</p>${mascotGrid()}
+    <button class="btn" style="margin-top:16px" id="mDone">${T("done")}</button>`, () => {
+    const bind = () => bindMascotGrid($("#sheetBody"), () => { $("#sheetBody .mascot-grid").outerHTML = mascotGrid(); bind(); });
+    bind(); $("#mDone").onclick = () => { closeSheet(); after && after(); };
+  });
+}
+const mascotSvg = k => `<svg class="robot mascot" viewBox="0 0 130 150" aria-hidden="true"><g class="bob">${MASCOTS[k || mascotKey()][1]}</g></svg>`;
+const orb = (pct, label, size = 236) => { const r = size / 2 - 5, c = 2 * Math.PI * r;
+  return `<div class="orb-wrap" style="width:${size}px;height:${size}px"><svg class="orb-ring" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle class="track" cx="${size / 2}" cy="${size / 2}" r="${r}"/><circle class="arc" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - Math.min(1, pct))}"/></svg><div class="orb">${mascotSvg()}</div>${label ? `<span class="today-pill glass">${label}</span>` : ""}</div>`; };
+const ILTL_LOGO = `<img src="iltl-logo.svg" alt="ILTL — Involve Learners to Learn" style="width:100%;display:block;border-radius:16px">`;
+
+/* ───────── chrome: header, nav, floating robot ───────── */
+const TABS = [["home", "home", "tabHome"], ["cards", "book", "tabCards"], ["add", "plus", "tabAdd"], ["practice", "dumbbell", "tabPractice"], ["library", "archive", "tabLibrary"]];
+$("#tabs").innerHTML = TABS.map(([k, i]) => `<button data-tab="${k}" class="${k === "add" ? "add" : ""}">${ic(i)}<span></span></button>`).join("");
+$("#menuBtn").innerHTML = ic("menu");
+$("#bellBtn").innerHTML = ic("bell") + `<span class="badge hide"></span>`;
+$("#fabRobot").innerHTML = mascotSvg();
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { tap(); go(b.dataset.tab); });
+$("#menuBtn").onclick = () => S.onboarded && go("profile");
+$("#bellBtn").onclick = () => S.onboarded && openNotifications();
+$("#fabRobot").onclick = () => go("chat");
+$("#tipX").onclick = () => { S.tipsOff[view] = true; save(); $("#tip").classList.add("hide"); document.body.classList.remove("has-tip"); };
+function labelChrome() {
+  document.querySelectorAll("#tabs button").forEach(b => b.querySelector("span").textContent = T(TABS.find(t => t[0] === b.dataset.tab)[2]));
+  $("#menuBtn").setAttribute("aria-label", T("menu")); $("#bellBtn").setAttribute("aria-label", T("notifications")); $("#fabRobot").setAttribute("aria-label", T("askRobot"));
+  document.documentElement.lang = L();
+}
+
+/* ───────── routing ───────── */
+let tab = "home", view = "home", retesting = false, sess = null;
+function go(v) {
+  const cb = $("#chatBar"); if (cb && v !== "chat") cb.remove();
+  if (v !== "iltl") document.body.classList.remove("iltl-mode");
+  if (v !== "cards") sess = null;
+  view = v; if (TABS.some(t => t[0] === v)) tab = v; labelChrome();
+  document.querySelectorAll("#tabs button").forEach(b => { const on = b.dataset.tab === v; b.classList.toggle("on", on); b.toggleAttribute("aria-current", on); });
+  const full = !S.onboarded || retesting || v === "chat" || v === "iltl";
+  $("#tabs").classList.toggle("hide", full);
+  const fab = !full && (v === "practice" || v === "library");
+  $("#fabRobot").classList.toggle("hide", !fab);
+  const tipKey = { practice: "tipPractice", library: "tipLibrary" }[v];
+  const tipOn = !!(fab && tipKey && !S.tipsOff[v]);
+  $("#tip").classList.toggle("hide", !tipOn); document.body.classList.toggle("has-tip", tipOn);
+  if (fab && tipKey) $("#tipText").textContent = T(tipKey);
+  window.scrollTo(0, 0); save();
+  if (v === "iltl") return iltl();
+  if (!S.onboarded || retesting) return onboard();
+  ({ home, cards, add: addView, practice, library, profile, chat })[v]();
+}
+
+/* ───────── onboarding ───────── */
+let ob = { step: S.lang ? 0 : -1 };
+function onboard() {
+  const bar = `<div class="progress" style="margin-top:6px"><i style="width:${(ob.step + 2) * 100 / 6}%"></i></div>`;
+  const hero = txt => `<div class="ob-hero">${orb(1, "", 120)}<div class="bubble">${txt}</div></div>`;
+  if (ob.step === -1) {
+    app.innerHTML = `${bar}${hero("Hello! · Привет! · Салам! 👋<br><b>Invole</b>")}
+      <div class="step">${T("step1Lang")}</div><h2 style="margin:4px 0 14px">Choose your language<br><span style="font-size:16px" class="muted">Выбери язык · Тилди танда</span></h2>
+      <div class="stack">${Object.entries(LANGS).map(([k, v]) => `<button class="opt ${S.lang === k ? "sel" : ""}" data-lang="${k}">${v}</button>`).join("")}</div>`;
+    app.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save(); labelChrome(); ob.step = 0; onboard(); });
+  } else if (ob.step === 0) {
+    app.innerHTML = `${bar}${hero(`${T("hello")}, <b>${esc(S.name || T("friend"))}</b>! 👋<br>${T("robotIntro")}`)}
+      <div class="step">${T("step1Goal")}</div><h2 style="margin:4px 0 14px">${T("goalQ")}</h2>
+      <div class="stack">${Object.entries(GOALS).map(([k, [i, n]]) => `<button class="opt ${S.goal === k ? "sel" : ""}" data-g="${k}"><span class="ic">${i}</span>${n[L()]}</button>`).join("")}</div>`;
+    app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.goal = b.dataset.g; save(); if (retesting === "goal") { retesting = false; syncProfile(); return go("profile"); } ob.step = 1; onboard(); });
+  } else if (ob.step === 1) {
+    app.innerHTML = `${bar}<div class="step">${T("step1Level")}</div><h2 style="margin:4px 0 14px">${T("levelQ")}</h2>
+      <div class="stack">${LEVELS.map(l => `<button class="opt" data-l="${l}"><span class="ic"><span class="lvl">${l}</span></span>${levelName(l)}</button>`).join("")}
+      <button class="opt" data-l="test" style="border-style:dashed"><span class="ic">${ic("award")}</span><span>${T("dontKnow")}<small>${T("dontKnowSub")}</small></span></button>
+      <button class="opt" data-l="efset" style="border-style:dashed"><span class="ic">${ic("chart")}</span><span>${T("haveEfset")}<small>${T("haveEfsetSub")}</small></span></button></div>`;
+    app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => {
+      const l = b.dataset.l;
+      if (l === "test") return startIltl(() => { ob.step = 3; go("home"); });
+      if (l === "efset") return efsetSheet(() => { ob.step = 3; onboard(); });
+      S.level = l; S.testScore = null; S.efsetScore = null; save(); syncProfile(); ob.step = 3; onboard();
+    });
+  } else if (ob.step === 3) {
+    app.innerHTML = `${bar}<div class="step">${T("step1Obs")}</div><h2 style="margin:4px 0 4px">${T("obsQ")}</h2>
+      <p class="page-sub">${T("obsSub")}</p>
+      <div class="stack">${Object.entries(OBSTACLES).map(([k, [i, n]]) => `<button class="opt ${S.obstacles.includes(k) ? "sel" : ""}" data-o="${k}" aria-pressed="${S.obstacles.includes(k)}"><span class="ic">${i}</span>${n[L()]}</button>`).join("")}</div>
+      <button class="btn" style="margin-top:16px" id="nx">${T("cont")}</button>`;
+    app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+      const k = b.dataset.o; S.obstacles = S.obstacles.includes(k) ? S.obstacles.filter(x => x !== k) : [...S.obstacles, k];
+      b.classList.toggle("sel"); b.setAttribute("aria-pressed", S.obstacles.includes(k)); save();
+    });
+    $("#nx").onclick = () => { ob.step = 4; onboard(); };
+  } else if (ob.step === 4) {
+    const ph = S.goal === "ielts" ? "IELTS" : S.goal === "travel" ? GOALS.travel[1][L()] : T("defFolder");
+    app.innerHTML = `${bar}<div class="step">${T("step2")}</div><h2 style="margin:4px 0 4px">${T("folderQ")}</h2>
+      <p class="page-sub">${T("folderSub")}</p>
+      <input class="field" id="fn" maxlength="40" aria-label="${esc(T("folderQ"))}" placeholder="${esc(T("eg") + " " + ph)}" data-def="${esc(ph)}">
+      <button class="btn" style="margin-top:14px" id="nx">${T("createFolder")}</button>`;
+    $("#nx").onclick = async () => {
+      const n = $("#fn").value.trim() || $("#fn").dataset.def;
+      const f = await createFolder(n); if (!f) return;
+      S.addFolder = f.id; S.onboarded = true; save(); syncProfile();
+      go("add"); levelSheet();
+    };
+  }
+}
+
+/* ───────── home ───────── */
+function home() {
+  const ws = allWords(), d = today(), goal = reviewGoal(), done = Math.min(d.reviewed, goal);
+  const due = ws.filter(w => isDue(w.ref)), fresh = ws.filter(w => isNew(w.ref));
+  const upcoming = ws.filter(w => w.ref.due > now()).map(w => w.ref.due).sort((a, b) => a - b)[0];
+  const head = !ws.length ? T("hNoWords") : due.length ? T("hDue", due.length) : fresh.length ? T("hNew", fresh.length) : T("hFree");
+  const q = goal - done > 0 ? T("qLeft", goal - done) : T("qDone");
+  const nxt = due.length ? T("nextNow") : upcoming ? T("nextIn", fmtWhen(upcoming)) : "";
+  const queueN = Math.min(20, due.length + fresh.length);
+  const cta = !ws.length ? ["plus", T("ctaAdd"), () => go("add")] : queueN ? ["play", T("ctaReview", queueN), () => go("cards")] : ["play", T("ctaQuick"), () => startGame("quiz")];
+  // streak
+  const st = curStreak(), savedToday = S.lastDay === dstr();
+  const ms = [3, 7, 14, 30, 60, 100, 200, 365], nextM = ms.find(m => m > st) || st + 1;
+  const monday = new Date(); monday.setHours(0, 0, 0, 0); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const wdFmt = new Intl.DateTimeFormat(LOCALE[L()], { weekday: "short" });
+  const week = [...Array(7)].map((_, i) => { const x = new Date(monday); x.setDate(monday.getDate() + i); return x; });
+  // tasks
+  const auto = [["a_add", T("task1"), d.added >= 5, () => go("add")], ["a_rev", T("task2", goal), d.reviewed >= goal, () => go("cards")],
+    ["a_game", T("task3"), d.games >= 1, () => go("practice")], ["a_chat", T("task4"), d.chat >= 1, () => go("chat")]].filter(t => !S.hiddenTasks.includes(t[0]));
+  if (!S.taskDone || S.taskDone.d !== d.d) S.taskDone = { d: d.d, ids: [] };
+  const custom = S.tasks.map(t => [t.id, t.text, S.taskDone.ids.includes(t.id), null]);
+  const tasks = [...auto, ...custom], nDone = tasks.filter(t => t[2]).length;
+  const learning = ws.filter(w => !isNew(w.ref) && !mastered(w.ref)).length, mast = ws.filter(w => mastered(w.ref)).length;
+  const meter = (lab, v, max) => `<div class="meter"><div class="lab"><span>${lab}</span><span>${Math.min(v, max)}/${max}</span></div><div class="bar"><i style="width:${Math.min(100, v / max * 100)}%"></i></div></div>`;
+  app.innerHTML = `<section class="hero">
+      <button id="robot" aria-label="${esc(T("askRobot"))}" style="display:block;margin:0 auto">${orb(done / goal, T("todayN", done, goal))}</button>
+      <button class="look-btn" id="lookBtn">${ic("refresh")}${T("changeLook")}</button>
+      <h1>${head}</h1>
+      <p class="quote"><b>Invole</b>: ${q}</p>
+      ${nxt ? `<p class="next">${nxt}</p>` : `<p class="next"></p>`}
+      <button class="btn" id="cta">${ic(cta[0], cta[0] === "play" ? "fill" : "")}${cta[1]}</button>
+      <button class="link" id="addLink" style="margin-top:6px">${ic("plus")}${T("addNew")}</button>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <div class="streak-head"><span class="tile-ic flame">${ic("flame", "fill")}</span>
+        <div class="grow"><div class="t-strong">${T("streakN", st)}</div><div class="muted" style="font-size:14px">${savedToday ? T("streakSaved") : T("streakNot")}</div></div>
+        <div><div class="ring-badge">${ring(st / nextM, 52, 5, "#F7C04A")}<b>${st}/${nextM}</b></div><div class="ring-cap">${T("badge")}</div></div></div>
+      <div class="week">${week.map(x => `<div><div class="wd">${esc(wdFmt.format(x).replace(".", ""))}</div><div class="dd ${S.days.includes(dstr(x)) ? "on" : ""} ${dstr(x) === dstr() ? "today" : ""}">${S.days.includes(dstr(x)) ? ic("flame", "fill") : x.getDate()}</div></div>`).join("")}</div>
+    </section>
+    <section class="card stats4">
+      <button data-f="all"><span class="tile-ic blue">${ic("book")}</span><span><b>${ws.length}</b><span>${T("sTotal")}</span></span></button>
+      <button data-f="due"><span class="tile-ic amber">${ic("clock")}</span><span><b>${due.length}</b><span>${T("sDue")}</span></span></button>
+      <button data-f="learning"><span class="tile-ic violet">${ic("cap")}</span><span><b>${learning + fresh.length}</b><span>${T("sActive")}</span></span></button>
+      <button data-f="mastered"><span class="tile-ic green">${ic("checkc")}</span><span><b>${mast}</b><span>${T("sMastered")}</span></span></button>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>${T("plan")}</h2></div>
+      ${meter(T("newToday"), d.added, 5)}${meter(T("reviewsToday"), d.reviewed, goal)}
+      <div class="time-chips"><span class="tchip">${ic("clock")} ${T("lessonsAt")}: ${S.times.join(", ")}</span><span class="tchip">${goalName(S.goal)}</span></div>
+    </section>
+    <section class="card" id="taskCard">
+      <div class="card-head"><h2>${T("myTasks")}</h2><span class="cnt">· ${nDone}/${tasks.length}</span>
+        <div class="act"><button class="txt-btn" id="tEdit" aria-pressed="${!!home.editing}">${home.editing ? T("done") : T("edit")}</button></div></div>
+      ${tasks.map(([id, text, ok]) => `<div style="display:flex;align-items:center"><button class="task ${ok ? "ok" : ""}" data-t="${id}" role="checkbox" aria-checked="${ok}"><span class="box">${ic("check")}</span><span class="t">${esc(text)}</span></button>${home.editing ? `<button class="rm" data-rm="${id}" aria-label="${esc(T("del"))}">${ic("trash")}</button>` : ""}</div>`).join("")}
+      ${tasks.length && nDone === tasks.length ? `<p style="margin:10px 0 0;font-weight:800;color:var(--green)">${T("allDone")}</p>` : ""}
+      <button class="add-task" id="tAdd">${ic("plus")}${T("addTask")}</button>
+    </section>`;
+  $("#robot").onclick = () => { const m = $("#robot .mascot"); m.classList.add("hop"); haptic("light"); setTimeout(() => go("chat"), 380); };
+  $("#lookBtn").onclick = () => mascotSheet(() => go("home"));
+  $("#cta").onclick = cta[2];
+  $("#addLink").onclick = () => go("add");
+  app.querySelectorAll(".stats4 [data-f]").forEach(b => b.onclick = () => { S.libFilter = b.dataset.f; go("library"); });
+  $("#tEdit").onclick = () => { home.editing = !home.editing; home(); };
+  $("#tAdd").onclick = () => promptName(T("addTask"), "", txt => { S.tasks.push({ id: "c" + Date.now(), text: txt.slice(0, 80) }); save(); home(); }, T("taskPh"));
+  app.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
+    const t = tasks.find(x => x[0] === b.dataset.t);
+    if (t[3]) return t[3]();
+    const ids = S.taskDone.ids; S.taskDone.ids = ids.includes(t[0]) ? ids.filter(x => x !== t[0]) : [...ids, t[0]];
+    if (!ids.includes(t[0])) { haptic("success"); addXP(1); } save(); home();
+  });
+  app.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => {
+    const id = b.dataset.rm;
+    if (id.startsWith("a_")) S.hiddenTasks.push(id); else S.tasks = S.tasks.filter(t => t.id !== id);
+    save(); home();
+  });
+}
+
+/* ───────── cards: spaced-repetition review ───────── */
+function buildSession() {
+  const ws = allWords();
+  const due = ws.filter(w => isDue(w.ref)).sort((a, b) => a.ref.due - b.ref.due);
+  const fresh = ws.filter(w => isNew(w.ref)).sort((a, b) => (a.ref.added || 0) - (b.ref.added || 0));
+  let list = [...due, ...fresh].slice(0, 20), extra = false;
+  if (!list.length && ws.length) { extra = true; list = [...ws].sort((a, b) => (retention(a.ref) ?? 1) - (retention(b.ref) ?? 1)).slice(0, 10); }
+  return { list, i: 0, shown: false, hint: false, extra, total: list.length, seen: 0, okN: 0 };
+}
+function cards() {
+  if (!sess) sess = buildSession();
+  if (!sess.list.length) {
+    app.innerHTML = `<div class="result-hero">${orb(0, "", 170)}<h2 style="margin-top:20px">${T("noCards")}</h2><p class="muted">${T("noCardsSub")}</p>
+      <button class="btn" id="ga">${ic("plus")}${T("ctaAdd")}</button></div>`;
+    $("#ga").onclick = () => go("add"); return;
+  }
+  if (sess.i >= sess.list.length) return sessionDone();
+  const w = sess.list[sess.i], rev = S.revDir === "tr";
+  const front = rev ? meaning(w) : w.w;
+  const blank = w.ex.replace(new RegExp(w.w, "i"), "_____");
+  const hint = rev ? `${w.w[0].toUpperCase()}${"·".repeat(Math.max(0, w.w.length - 1))} (${T("letters", w.w.length)})` : (blank !== w.ex ? blank : `${meaning(w)[0]}…`);
+  const iv = g => fmtIvl(schedule(w.ref.ivl, g)[0] || 10 / 1440);
+  app.innerHTML = `<div class="sess-top"><button class="round-btn" id="sBack" aria-label="${esc(T("back"))}">${ic("back")}</button>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${sess.total}" aria-valuenow="${sess.seen}"><i style="width:${sess.seen / sess.total * 100}%"></i></div>
+      <span class="sess-count">${Math.min(sess.seen + 1, sess.total)} / ${sess.total}${sess.extra ? ` <span class="muted" style="font-size:12.5px">${T("extra")}</span>` : ""}</span>
+      <button class="round-btn" id="sMore" aria-label="${esc(T("menu"))}">${ic("more", "fill")}</button></div>
+    ${sess.extra ? `<p class="sess-note">${T("extraNote")}</p>` : `<div style="height:12px"></div>`}
+    <div class="fcard">
+      <div class="meta"><span>${w.level} · ${esc(w.pos)}</span><button class="round-btn" id="say" aria-label="Listen">${ic("volume")}</button></div>
+      <div class="word ${front.length > 12 ? "small" : ""}" lang="${rev ? L() : "en"}">${esc(front)}</div>
+      ${sess.hint && !sess.shown ? `<div class="hintbox">${ic("bulb")} ${esc(hint)}</div>` : ""}
+      ${sess.shown ? `<div class="back"><div class="tr">${esc(rev ? w.w : meaning(w))}</div><p>${esc(w.ipa)} · ${esc(rev ? meaning(w) : w[trLang() === "ru" ? "ky" : "ru"])}</p><p><i>${esc(w.ex)}</i></p></div>` : ""}
+    </div>
+    ${!sess.shown ? `<div class="row" style="margin-top:14px"><button class="btn gold" id="hint">${ic("bulb")}${T("hintBtn")}</button><button class="btn" id="show">${T("answer")}</button></div>`
+      : sess.extra ? `<div class="rate two"><button class="g0" data-g="0">${T("forgot")}</button><button class="g2" data-g="2">${T("knew")}</button></div>`
+      : `<div class="rate">${[0, 1, 2, 3].map(g => `<button class="g${g}" data-g="${g}">${T(["again", "hard", "good", "easy"][g])}<small>${iv(g)}</small></button>`).join("")}</div>`}`;
+  $("#sBack").onclick = () => go("home");
+  $("#say").onclick = () => speak(w.w);
+  $("#sMore").onclick = () => sheet(`<h3 id="sheetTitle">${T("revDir")}</h3>
+    <div class="seg" style="margin-top:12px"><button aria-pressed="${!rev}" data-d="en">${T("dirEn")}</button><button aria-pressed="${rev}" data-d="tr">${T("dirTr")}</button></div>
+    <div class="stack" style="margin-top:16px"><button class="btn sec" id="mShuf">${ic("shuffle")}${T("shuffle")}</button><button class="btn sec" id="mEnd">${ic("x")}${T("endSession")}</button></div>`, () => {
+    document.querySelectorAll("#sheetBody [data-d]").forEach(b => b.onclick = () => { S.revDir = b.dataset.d; save(); closeSheet(); cards(); });
+    $("#mShuf").onclick = () => { const rest = shuffle(sess.list.slice(sess.i)); sess.list = [...sess.list.slice(0, sess.i), ...rest]; closeSheet(); cards(); };
+    $("#mEnd").onclick = () => { closeSheet(); sessionDone(); };
+  });
+  if (!sess.shown) {
+    $("#hint").onclick = () => { sess.hint = true; cards(); };
+    $("#show").onclick = () => { sess.shown = true; if (!rev) speak(w.w); cards(); };
+  } else app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => rate(w, +b.dataset.g));
+}
+function rate(w, g) {
+  const ok = g > 0; haptic(ok ? "success" : "error");
+  sess.seen++; if (ok) sess.okN++;
+  if (!sess.extra) {
+    const [ivl, due] = schedule(w.ref.ivl, g); w.ref.ivl = ivl; w.ref.due = due;
+    ok ? w.ref.ok = (w.ref.ok || 0) + 1 : w.ref.bad = (w.ref.bad || 0) + 1;
+    sync("POST", "/progress", { results: [{ fid: w.fid, word: w.w, ok, grade: g }], xp: ok ? 2 : 1 });
+    S.xp += ok ? 2 : 1; markActive(); bump("reviewed");
+    if (!ok) { sess.list.push(w); sess.total++; }
+  }
+  sess.i++; sess.shown = false; sess.hint = false; save(); cards();
+}
+function sessionDone() {
+  const n = sess ? sess.seen : 0, p = n ? Math.round(sess.okN / n * 100) : 0;
+  const up = allWords().filter(w => w.ref.due > now()).map(w => w.ref.due).sort((a, b) => a - b)[0];
+  app.innerHTML = `<div class="result-hero">${orb(1, "", 170)}<h2 style="margin-top:22px">${T("sessDone")}</h2>
+    <p class="muted" style="margin:6px 0 2px">${T("reviewedN", n)} · ${T("rememberedP", p)}</p>
+    ${up ? `<p class="next">${T("nextIn", fmtWhen(up))}</p>` : ""}
+    <div class="row" style="margin-top:14px"><button class="btn sec" id="d1">${T("tabHome")}</button><button class="btn" id="d2">${T("tabPractice")}</button></div></div>`;
+  sess = { list: [], i: 0, seen: 0, okN: 0, total: 0, done: true };
+  $("#d1").onclick = () => go("home"); $("#d2").onclick = () => go("practice");
+}
+document.addEventListener("keydown", e => {
+  if (view !== "cards" || !sess || !sess.list || $("#sheet").classList.contains("open") || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === " " && $("#show")) { e.preventDefault(); $("#show").click(); }
+  const b = app.querySelector(`[data-g="${({ 1: 0, 2: 1, 3: 2, 4: 3 })[e.key]}"]`); if (b) b.click();
+});
+
+/* ───────── add ───────── */
+function addView() {
+  const f = S.folders.find(x => x.id === S.addFolder) || S.folders[0];
+  const recent = allWords().sort((a, b) => (b.ref.added || 0) - (a.ref.added || 0)).slice(0, 8);
+  app.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-top:14px"><h1 style="flex:1">${T("newCard")}</h1>
+      <div class="seg" role="group" aria-label="${esc(T("meaning"))}"><button data-tl="ru" aria-pressed="${trLang() === "ru"}">RU</button><button data-tl="ky" aria-pressed="${trLang() === "ky"}">KY</button></div></div>
+    <div class="addbox" style="margin-top:14px"><input id="aq" autocomplete="off" aria-label="${esc(T("addPh"))}" placeholder="${esc(T("addPh"))}"><button class="spark" id="aGo" aria-label="${esc(T("search"))}">${ic("search")}</button></div>
+    <p class="hint">${T("addHint")}</p>
+    <div style="margin-top:10px"><button class="folder-pick" id="aFolder">${ic("folder")}${T("toFolder")}: <b>${esc(f ? f.name : T("defFolder"))}</b>${ic("chevD")}</button></div>
+    <div id="ares" style="margin-top:12px"></div>
+    <div class="grid3" id="aTiles"><button class="tile" id="tLvl">${ic("layers")}${T("byLevel")}</button><button class="tile" id="tText">${ic("file")}${T("fromText")}</button><button class="tile" id="tList">${ic("listplus")}${T("fromList")}</button></div>
+    ${recent.length ? `<div class="section-lab">${T("recent")}</div>${recent.map(w => `<button class="wrow" data-w="${w.w}" data-f="${w.fid}"><span class="w">${w.w}</span><span class="m">${esc(meaning(w))}</span></button>`).join("")}` : ""}`;
+  app.querySelectorAll("[data-tl]").forEach(b => b.onclick = () => { S.trLang = b.dataset.tl; save(); addView(); });
+  const q = $("#aq");
+  const draw = () => {
+    const s = q.value.trim().toLowerCase(); $("#aTiles").classList.toggle("hide", !!s);
+    if (!s) { $("#ares").innerHTML = ""; return; }
+    const inAny = new Set(allWords().map(w => w.w));
+    const rows = ALL.map(w => [w, w.w.startsWith(s) ? 0 : w.w.includes(s) ? 1 : (w.ru.toLowerCase().includes(s) || w.ky.toLowerCase().includes(s)) ? 2 : 9]).filter(x => x[1] < 9).sort((a, b) => a[1] - b[1]).slice(0, 12).map(x => x[0]);
+    $("#ares").innerHTML = rows.length ? rows.map(w => `<div class="wrow"><button class="grow" style="text-align:left" data-w="${w.w}"><span class="w">${w.w}</span> <span class="lvl">${w.level}</span><br><span class="muted">${esc(meaning(w))}</span></button>
+        <button class="plus-btn ${inAny.has(w.w) ? "in" : ""}" data-p="${w.w}" aria-label="${esc(T("add"))} ${w.w}">${ic(inAny.has(w.w) ? "check" : "plus")}</button></div>`).join("")
+      : `<p class="muted">${T("notFound")}: «${esc(q.value.trim())}»</p>`;
+    $("#ares").querySelectorAll("[data-w]").forEach(b => b.onclick = () => wordSheet(b.dataset.w));
+    $("#ares").querySelectorAll("[data-p]").forEach(b => b.onclick = async () => { if (inAny.has(b.dataset.p)) return; const f = await targetFolder(); if (f && addWord(f.id, b.dataset.p)) draw(); });
+  };
+  q.oninput = draw; $("#aGo").onclick = () => { q.focus(); draw(); };
+  $("#aFolder").onclick = () => pickFolder(id => { S.addFolder = id; save(); addView(); }, true);
+  $("#tLvl").onclick = () => levelSheet();
+  $("#tText").onclick = () => importSheet("text");
+  $("#tList").onclick = () => importSheet("list");
+  app.querySelectorAll(".wrow[data-w]").forEach(b => b.onclick = () => wordSheet(b.dataset.w, +b.dataset.f));
+}
+let sugLevel = null;
+async function levelSheet() {
+  const f = await targetFolder(); if (!f) return;
+  const lv = sugLevel || S.level || "A1", have = new Set(f.words.map(w => w.w));
+  sheet(`<h3 id="sheetTitle">${T("forLevel", lv)}</h3><p class="muted" style="margin:4px 0 12px">${T("tapWord")} ${T("toFolder")}: <b>${esc(f.name)}</b></p>
+    <div class="chips" style="margin-bottom:14px">${LEVELS.map(l => `<button class="chip ${l === lv ? "in" : ""}" data-lv="${l}" aria-pressed="${l === lv}">${l}</button>`).join("")}</div>
+    <div class="chips">${ALL.filter(w => w.level === lv).map(w => `<button class="chip ${have.has(w.w) ? "in" : ""}" data-s="${w.w}">${have.has(w.w) ? "✓ " : ""}${w.w}</button>`).join("")}</div>
+    <button class="btn sec" style="margin-top:18px" id="sdone">${T("done")}</button>`, () => {
+    document.querySelectorAll("#sheetBody [data-lv]").forEach(b => b.onclick = () => { sugLevel = b.dataset.lv; levelSheet(); });
+    document.querySelectorAll("#sheetBody [data-s]").forEach(b => b.onclick = () => wordSheet(b.dataset.s, f.id, levelSheet));
+    $("#sdone").onclick = () => { closeSheet(); go(view); };
+  });
+}
+function findInText(text) {
+  const low = " " + text.toLowerCase().replace(/[^a-z' \n,-]/g, " ") + " ";
+  const found = new Set(), missing = new Set();
+  ALL.filter(w => w.w.includes(" ") && low.includes(" " + w.w + " ")).forEach(w => found.add(w.w));
+  for (const tok of low.split(/[\s,]+/).filter(t => t.length > 1)) {
+    const t = tok.replace(/^'+|'+$/g, "");
+    const c = [t, t.replace(/ies$/, "y"), t.replace(/es$/, ""), t.replace(/s$/, ""), t.replace(/ed$/, ""), t.replace(/ed$/, "e"), t.replace(/d$/, ""), t.replace(/ing$/, ""), t.replace(/ing$/, "e"), t.replace(/ly$/, "")].find(x => BY[x]);
+    if (c) found.add(c); else missing.add(t);
+  }
+  return [[...found], [...missing]];
+}
+function importSheet(kind) {
+  sheet(`<h3 id="sheetTitle">${T(kind === "text" ? "textTitle" : "listTitle")}</h3>
+    <textarea class="field" id="impT" style="margin-top:12px" aria-label="${esc(T(kind === "text" ? "textPh" : "listPh"))}" placeholder="${esc(T(kind === "text" ? "textPh" : "listPh"))}"></textarea>
+    <button class="btn" style="margin-top:12px" id="impGo">${ic("search")}${T("findWords")}</button><div id="impR"></div>`, () => {
+    $("#impGo").onclick = async () => {
+      const [found, missing] = findInText($("#impT").value);
+      const f = await targetFolder(); if (!f) return;
+      const have = new Set(f.words.map(w => w.w)), fresh = found.filter(w => !have.has(w));
+      const listMissing = kind === "list" ? missing.slice(0, 20) : [];
+      $("#impR").innerHTML = `<p class="muted" style="margin:14px 0 6px">${T("foundN", found.length)} · ${T("toFolder")}: <b>${esc(f.name)}</b></p>
+        ${found.map(w => `<label class="checkrow"><input type="checkbox" value="${w}" ${have.has(w) ? "disabled checked" : "checked"}><span class="grow"><b>${w}</b> <span class="lvl">${BY[w].level}</span> <span class="muted">— ${esc(meaning(BY[w]))}</span></span></label>`).join("")}
+        ${listMissing.length ? `<p class="dim" style="font-size:13px">${T("skipped")} ${listMissing.map(esc).join(", ")}</p>` : ""}
+        ${fresh.length ? `<button class="btn" style="margin-top:12px" id="impAdd">${T("addSel", fresh.length)}</button>` : ""}`;
+      const upd = () => { const n = document.querySelectorAll("#impR input:checked:not(:disabled)").length; const b = $("#impAdd"); if (b) { b.textContent = T("addSel", n); b.disabled = !n; } };
+      document.querySelectorAll("#impR input").forEach(x => x.onchange = upd);
+      const b = $("#impAdd"); if (b) b.onclick = () => {
+        let n = 0; document.querySelectorAll("#impR input:checked:not(:disabled)").forEach(x => { if (addWord(f.id, x.value, true)) n++; });
+        haptic("success"); toast(T("addedN", n)); closeSheet(); go(view);
+      };
+    };
+  });
+  setTimeout(() => $("#impT") && $("#impT").focus(), 280);
+}
+
+/* ───────── word sheet ───────── */
+function wordSheet(word, fid, onBack) {
+  const w = BY[word], holder = S.folders.find(f => f.words.some(x => x.w === word)), inF = fid ? S.folders.find(f => f.id === fid && f.words.some(x => x.w === word)) : holder;
+  const ref = inF && inF.words.find(x => x.w === word);
+  const trs = L() === "ky" ? [["🇰🇬", "Кыргызча", w.ky], ["🇷🇺", "Русский", w.ru]] : [["🇷🇺", "Русский", w.ru], ["🇰🇬", "Кыргызча", w.ky]];
+  const R = ref ? retention(ref) : null, ms = ref ? memState(ref) : null;
+  sheet(`<div style="display:flex;align-items:center;gap:10px"><span class="w-big" id="sheetTitle" lang="en">${w.w}</span><button class="round-btn" id="say" style="color:var(--gold)" aria-label="Listen">${ic("volume")}</button><span class="lvl" style="margin-left:auto">${w.level}</span></div>
+    <div class="ipa">${w.ipa} · ${w.pos}</div>
+    <dl class="kv"><dt>${T("definition")}</dt><dd lang="en"><i>${esc(w.def)}</i></dd>
+    <dt>${trs[0][0]} ${trs[0][1]}</dt><dd><b style="font-size:18px">${esc(trs[0][2])}</b></dd>
+    <dt>${trs[1][0]} ${trs[1][1]}</dt><dd>${esc(trs[1][2])}</dd>
+    <dt>${T("example")}</dt><dd lang="en">${esc(w.ex)}</dd>
+    <dt>${T("synonyms")}</dt><dd lang="en">${(w.syn || []).map(esc).join(", ") || "—"}</dd>
+    ${ref ? `<dt>${T("memory")}</dt><dd><span class="${stClass(ms)}" style="font-weight:800">${R == null ? stLabel("new") : Math.round(R * 100) + "% · " + stLabel(ms)}</span>${ref.due ? ` · ${T("nextRev")}: ${fmtWhen(ref.due)}` : ""}</dd>` : ""}</dl>
+    <div class="row">${inF ? `<button class="btn sec" id="wrm" style="color:var(--rose)">${ic("trash")}${T("remove")}</button><button class="btn" id="wbk">${T("close")}</button>`
+      : `<button class="btn sec" id="wbk">${onBack ? T("back") : T("close")}</button><button class="btn" id="wadd">${ic("plus")}${T("add")}</button>`}</div>`, () => {
+    $("#say").onclick = () => speak(w.w);
+    $("#wbk").onclick = () => onBack ? onBack() : closeSheet();
+    if (inF) $("#wrm").onclick = () => { inF.words = inF.words.filter(x => x.w !== word); save(); sync("DELETE", `/folders/${inF.id}/words/${encodeURIComponent(word)}`); closeSheet(); go(view); };
+    else $("#wadd").onclick = async () => {
+      const target = fid ? S.folders.find(f => f.id === fid) : await targetFolder();
+      if (target && addWord(target.id, word)) { if (onBack) onBack(); else { closeSheet(); go(view); } }
+    };
+  });
+}
+function speak(t, rate = .9) { try { const u = new SpeechSynthesisUtterance(t); u.lang = "en-GB"; u.rate = rate; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+
+/* ───────── sheet (dialog) ───────── */
+let sheetOpener = null;
+function sheet(html, bind) {
+  if (!$("#sheet").classList.contains("open")) sheetOpener = document.activeElement;
+  $("#sheetBody").innerHTML = html;
+  if (!$("#sheetTitle")) { const h = $("#sheetBody h3"); if (h) h.id = "sheetTitle"; }
+  $("#sheetBg").style.display = "block"; requestAnimationFrame(() => { if ($("#sheetBg").style.display === "block") $("#sheet").classList.add("open"); });
+  if (bind) bind();
+  setTimeout(() => { const f = $("#sheet").querySelector("input:not([type=checkbox]), textarea, button"); if (f && !$("#sheet").contains(document.activeElement)) f.focus({ preventScroll: true }); }, 280);
+}
+function closeSheet() {
+  $("#sheet").classList.remove("open"); $("#sheetBg").style.display = "none";
+  if (sheetOpener && sheetOpener.isConnected) sheetOpener.focus({ preventScroll: true }); sheetOpener = null;
+}
+$("#sheetBg").onclick = closeSheet;
+document.addEventListener("keydown", e => {
+  if ($("#sheetBg").style.display !== "block") return;
+  if (e.key === "Escape") { e.preventDefault(); return closeSheet(); }
+  if (e.key !== "Tab") return;
+  const f = [...$("#sheet").querySelectorAll("button:not([disabled]), input:not([disabled]), textarea")]; if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+function ask(q, yesLabel, yes) {
+  sheet(`<h3 id="sheetTitle">${q}</h3><div class="row" style="margin-top:16px"><button class="btn sec" id="an">${T("no")}</button><button class="btn" id="ay">${yesLabel}</button></div>`, () => {
+    $("#an").onclick = closeSheet; $("#ay").onclick = () => { closeSheet(); yes(); };
+  });
+}
+function promptName(title, val, cb, ph = "") {
+  sheet(`<h3 id="sheetTitle">${title}</h3><input class="field" id="pn" maxlength="80" value="${esc(val)}" aria-label="${esc(title)}" placeholder="${esc(ph)}" style="margin-top:12px"><button class="btn" style="margin-top:12px" id="pok">${T("save")}</button>`, () => {
+    const ok = () => { const n = $("#pn").value.trim(); if (n) { closeSheet(); cb(n); } };
+    $("#pok").onclick = ok; $("#pn").onkeydown = e => { if (e.key === "Enter") ok(); };
+  });
+  setTimeout(() => $("#pn") && $("#pn").focus(), 280);
+}
+function pickFolder(cb, allowNew) {
+  if (!S.folders.length) return promptName(T("newFolderName"), "", async n => { const f = await createFolder(n); if (f) cb(f.id); });
+  sheet(`<h3 id="sheetTitle">${T("chooseFolder")}</h3><div class="stack" style="margin-top:12px">${S.folders.map(f => `<button class="opt" data-f="${f.id}"><span class="ic">${ic("folder")}</span><span class="grow">${esc(f.name)}<small>${f.words.length} ${T("words")}</small></span></button>`).join("")}
+    ${allowNew ? `<button class="opt" id="pfNew" style="border-style:dashed"><span class="ic">${ic("plus")}</span>${T("newFolder")}</button>` : ""}</div>`, () => {
+    document.querySelectorAll("#sheetBody [data-f]").forEach(b => b.onclick = () => { closeSheet(); cb(+b.dataset.f); });
+    const n = $("#pfNew"); if (n) n.onclick = () => promptName(T("newFolderName"), "", async name => { const f = await createFolder(name); if (f) cb(f.id); });
+  });
+}
+
+/* ───────── practice ───────── */
+const EXS = [
+  ["sentence", "edit", "g-crimson", "exSentence", 1], ["quiz", "target", "g-blue", "exQuiz", 2], ["gap", "gap", "g-amber", "exGap", 2],
+  ["match", "link", "g-violet", "exMatch", 3], ["scramble", "type", "g-green", "exSpell", 2], ["listen", "headphones", "g-pink", "exListen", 1],
+];
+const hasSpeech = () => "speechSynthesis" in window;
+function practice() {
+  const n = allWords().length, aiOn = API.on && S.ai;
+  app.innerHTML = `<h1 class="page-h">${T("practiceTitle")}</h1><p class="page-sub">${T("practiceSub")}</p><hr class="sep">
+    <button class="ex" id="iltl"><span class="art g-black">${ILTL_LOGO.replace("width:100%", "width:92%")}</span><span class="grow"><b>ILTL Level Test</b><span class="d">${T("iltlSub")}</span>${S.testScore != null ? `<br><span class="tag ok">${T("lastIltl", S.testScore)}</span>` : ""}</span><span class="chev">${ic("chevR")}</span></button>
+    ${EXS.map(([k, icon, g, key, need]) => {
+      const lockWords = n < need, lockAI = k === "sentence" && !aiOn, lockSnd = k === "listen" && !hasSpeech();
+      const locked = lockWords || lockAI || lockSnd;
+      const tag = lockWords ? `<span class="tag warn">${ic("lock")} ${T("needWords", need)}</span>` : lockAI ? `<span class="tag warn">${ic("lock")} ${T("needAI")}</span>` : lockSnd ? `<span class="tag warn">${ic("lock")} ${T("noSound")}</span>` : k === "listen" ? `<span class="tag ok">${T("free")}</span>` : "";
+      return `<button class="ex ${locked ? "locked" : ""}" data-ex="${k}" data-lock="${lockWords ? "words" : lockAI ? "ai" : lockSnd ? "snd" : ""}"><span class="art ${g}">${ic(icon)}</span><span class="grow"><b>${T(key)[0]}</b><span class="d">${T(key)[1]}</span>${tag ? "<br>" + tag : ""}</span><span class="chev">${ic(locked ? "lock" : "chevR")}</span></button>`;
+    }).join("")}`;
+  $("#iltl").onclick = () => startIltl(() => go("practice"));
+  app.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => {
+    const lock = b.dataset.lock;
+    if (lock === "words") return go("add");
+    if (lock) return toast(lock === "ai" ? T("needAI") : T("noSound"));
+    startGame(b.dataset.ex);
+  });
+}
+let pending = [];
+function gameWords(fid) {
+  let ws = fid ? allWords().filter(w => w.fid === fid) : allWords();
+  ws = shuffle(ws).sort((a, b) => (retention(a.ref) ?? .5) - (retention(b.ref) ?? .5));   // weakest first
+  if (ws.length < 4) { const i = Math.max(0, LEVELS.indexOf(S.level || "A1")); ws = ws.concat(shuffle(ALL.filter(w => w.level === LEVELS[i] && !ws.some(x => x.w === w.w))).slice(0, 6 - ws.length)); }
+  return ws;
+}
+function practiceMark(w, ok) { if (w.ref) { pending.push({ fid: w.fid, word: w.w, ok, practice: true }); ok ? w.ref.ok = (w.ref.ok || 0) + 1 : w.ref.bad = (w.ref.bad || 0) + 1; } }
+function gameHeader(title, i, n) {
+  return `<div class="game-top"><button class="round-btn" id="gq" aria-label="${esc(T("close"))}">${ic("x")}</button><h3>${title}</h3><span class="sess-count">${i}/${n}</span></div>
+    <div class="bar" style="margin-top:12px"><i style="width:${i / n * 100}%"></i></div>`;
+}
+function finish(kind, score, n) {
+  const xp = score * 5; addXP(xp); bump("games");
+  sync("POST", "/progress", { results: pending, xp }); pending = [];
+  app.innerHTML = `<div class="result-hero">${orb(n ? score / n : 1, "", 170)}<h2 style="margin-top:22px">${n && score / n >= .8 ? T("great") : T("goodRes")}</h2>
+    <p class="muted" style="font-size:18px;font-weight:800;margin:6px 0 16px">${score}/${n} · +${xp} XP</p>
+    <div class="row"><button class="btn sec" id="g1">${T("toPractice")}</button><button class="btn" id="g2">${ic("refresh")}${T("playAgain")}</button></div>
+    ${tg && tg.sendData && !API.on ? `<button class="btn gold" style="margin-top:10px" id="g3">${T("sendBot")}</button>` : ""}</div>`;
+  $("#g1").onclick = () => go("practice"); $("#g2").onclick = () => startGame(kind);
+  const g3 = $("#g3"); if (g3) g3.onclick = () => tg.sendData(JSON.stringify({ xp }));
+}
+function startGame(kind) {
+  view = "game"; $("#fabRobot").classList.add("hide"); $("#tip").classList.add("hide"); document.body.classList.remove("has-tip");
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === "practice"));
+  pending = []; window.scrollTo(0, 0);
+  ({ quiz, match, scramble, gap, listen, sentence })[kind](gameWords().slice(0, 8), kind);
+}
+const exTitle = k => T(EXS.find(e => e[0] === k)[3])[0];
+function quiz(ws, kind) {
+  let i = 0, score = 0;
+  const kinds = tr(ALL[0]) ? ["meaning", "word", "blank"] : ["def", "blank"];
+  const draw = () => {
+    if (i >= ws.length) return finish(kind, score, ws.length);
+    const w = ws[i], k = kinds[i % kinds.length], others = shuffle(ALL.filter(x => x.w !== w.w)).slice(0, 3);
+    const blank = w.ex.replace(new RegExp(w.w, "i"), "_____"); let q, ans, opts;
+    if (k === "meaning") { q = `<b class="w-big" lang="en">${w.w}</b><div class="muted">${T("qMeaning")}</div>`; ans = tr(w); opts = others.map(tr); }
+    else if (k === "word") { q = `<b class="w-big" style="font-size:26px">${esc(tr(w))}</b><div class="muted">${T("qWord")}</div>`; ans = w.w; opts = others.map(x => x.w); }
+    else if (k === "def" || blank === w.ex) { q = `<div class="muted">${T("qDef")}</div><i style="font-size:18px" lang="en">${esc(w.def)}</i>`; ans = w.w; opts = others.map(x => x.w); }
+    else { q = `<div class="muted">${T("qBlank")}</div><i style="font-size:18px" lang="en">${esc(blank)}</i>`; ans = w.w; opts = others.map(x => x.w); }
+    const all = shuffle([...opts, ans]);
+    app.innerHTML = `${gameHeader(exTitle("quiz"), i, ws.length)}<div class="card qcard">${q}</div>
+      <div class="stack" style="margin-top:12px">${all.map((o, j) => `<button class="opt" data-k="${j}">${esc(o)}</button>`).join("")}</div>`;
+    $("#gq").onclick = () => go("practice");
+    app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+      const ok = all[+b.dataset.k] === ans; practiceMark(w, ok); if (ok) score++; haptic(ok ? "success" : "error");
+      app.querySelectorAll("[data-k]").forEach(x => { x.disabled = true; if (all[+x.dataset.k] === ans) x.classList.add("good"); });
+      if (!ok) b.classList.add("bad");
+      setTimeout(() => { i++; draw(); }, ok ? 550 : 1200);
+    });
+  };
+  draw();
+}
+function typed(ws, kind, title, prompt, onShow) {
+  let i = 0, score = 0, tries = 0;
+  const draw = () => {
+    if (i >= ws.length) return finish(kind, score, ws.length);
+    const w = ws[i]; tries = 0;
+    app.innerHTML = `${gameHeader(title, i, ws.length)}<div class="card qcard">${prompt(w)}</div>
+      <input class="field" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(T("typeHere"))}" placeholder="${esc(T("typeHere"))}" style="margin-top:12px" lang="en">
+      <div id="fb" class="muted" style="min-height:24px;margin:8px 4px;font-weight:800" aria-live="polite"></div>
+      <div class="row"><button class="btn sec" id="skip">${T("skip")}</button><button class="btn" id="chk">${T("check")}</button></div>`;
+    $("#gq").onclick = () => go("practice");
+    if (onShow) onShow(w);
+    const next = () => { i++; setTimeout(draw, 700); };
+    const check = () => {
+      const v = $("#ans").value.trim().toLowerCase(); if (!v) return;
+      if (v === w.w.toLowerCase()) { score++; practiceMark(w, true); haptic("success"); $("#fb").innerHTML = `<span style="color:var(--green)">✓ ${T("correct")}</span>`; speak(w.w); next(); }
+      else if (++tries < 2) { haptic("error"); $("#fb").innerHTML = `<span style="color:var(--amber)">${T("tryAgain")} · ${w.w[0]}…</span>`; $("#ans").select(); }
+      else { practiceMark(w, false); haptic("error"); $("#fb").innerHTML = `<span style="color:var(--red)">✕ ${T("answerIs", w.w)}</span>`; next(); }
+    };
+    $("#chk").onclick = check; $("#ans").onkeydown = e => { if (e.key === "Enter") check(); };
+    $("#skip").onclick = () => { practiceMark(w, false); $("#fb").textContent = T("answerIs", w.w); next(); };
+    setTimeout(() => $("#ans") && $("#ans").focus(), 100);
+  };
+  draw();
+}
+function gap(ws, kind) {
+  typed(ws, kind, exTitle("gap"), w => { const b = w.ex.replace(new RegExp(w.w, "i"), "_____");
+    return `<div class="muted">${T("qBlank")}</div><i style="font-size:19px" lang="en">${esc(b !== w.ex ? b : w.def)}</i><p class="muted" style="margin:10px 0 0">${T("meaning")}: <b style="color:var(--text)">${esc(meaning(w))}</b></p>`; });
+}
+function listen(ws, kind) {
+  typed(ws, kind, exTitle("listen"), () => `<div class="row"><button class="btn" id="play">${ic("volume")}${T("listenAgain")}</button><button class="btn sec" id="slow">${T("slow")}</button></div>`,
+    w => { $("#play").onclick = () => speak(w.w); $("#slow").onclick = () => speak(w.w, .55); setTimeout(() => speak(w.w), 300); });
+}
+function sentence(ws, kind) {
+  let i = 0, wrote = 0; ws = ws.slice(0, 5);
+  const draw = () => {
+    if (i >= ws.length) return finish(kind, wrote, ws.length);
+    const w = ws[i];
+    app.innerHTML = `${gameHeader(exTitle("sentence"), i, ws.length)}<div class="card qcard"><b class="w-big" lang="en">${w.w}</b><div class="muted">${esc(meaning(w))} · <i lang="en">${esc(w.def)}</i></div></div>
+      <textarea class="field" id="sent" style="margin-top:12px;min-height:96px" lang="en" aria-label="${esc(T("sentPh", w.w))}" placeholder="${esc(T("sentPh", w.w))}"></textarea>
+      <div id="rep" aria-live="polite"></div>
+      <div class="row" style="margin-top:12px"><button class="btn sec" id="skip">${T("skip")}</button><button class="btn" id="chk">${ic("send")}${T("check")}</button></div>`;
+    $("#gq").onclick = () => go("practice");
+    $("#skip").onclick = () => { i++; draw(); };
+    $("#chk").onclick = async () => {
+      const s = $("#sent").value.trim(); if (!s) return;
+      const b = $("#chk"); b.disabled = true; $("#rep").innerHTML = `<div class="ai-reply typing"><span></span><span></span><span></span></div>`;
+      let reply;
+      try { const r = await api("POST", "/ai", { messages: [{ role: "user", content: T("sentAsk", w.w, s) }] }); reply = r.reply || (STR.aiErr[r.error] || STR.aiErr.busy)[LI()]; if (r.reply) { wrote++; practiceMark(w, true); } }
+      catch (e) { reply = STR.aiErr.busy[LI()]; }
+      $("#rep").innerHTML = `<div class="ai-reply">${esc(reply)}</div>`;
+      b.disabled = false; b.innerHTML = T("next"); b.onclick = () => { i++; draw(); };
+    };
+  };
+  draw();
+}
+function match(ws, kind) {
+  const set = ws.slice(0, 5); let sel = null, done = 0, mistakes = 0;
+  const tiles = shuffle([...set.map(w => ({ k: w.w, t: w.w })), ...set.map(w => ({ k: w.w, t: meaning(w) }))]);
+  app.innerHTML = `${gameHeader(exTitle("match"), 0, set.length)}<p class="muted">${T("matchSub")}</p>
+    <div class="tiles2">${tiles.map((t, i) => `<button class="mtile" data-i="${i}">${esc(t.t)}</button>`).join("")}</div>`;
+  $("#gq").onclick = () => go("practice");
+  app.querySelectorAll(".mtile").forEach(b => b.onclick = () => {
+    const t = tiles[+b.dataset.i];
+    if (!sel) { sel = b; b.classList.add("sel"); return; }
+    if (sel === b) { b.classList.remove("sel"); sel = null; return; }
+    const a = tiles[+sel.dataset.i];
+    if (a.k === t.k) {
+      haptic("success"); [sel, b].forEach(x => x.classList.add("done")); done++; practiceMark(set.find(w => w.w === t.k), true);
+      app.querySelector(".bar i").style.width = done / set.length * 100 + "%"; app.querySelector(".sess-count").textContent = `${done}/${set.length}`;
+      if (done === set.length) setTimeout(() => finish(kind, Math.max(0, set.length - mistakes), set.length), 400);
+    } else { haptic("error"); mistakes++; const s = sel; [s, b].forEach(x => x.classList.add("bad")); setTimeout(() => [s, b].forEach(x => x.classList.remove("bad", "sel")), 450); }
+    sel.classList.remove("sel"); sel = null;
+  });
+}
+function scramble(ws, kind) {
+  ws = ws.filter(w => !w.w.includes(" ")); let i = 0, score = 0;
+  const draw = () => {
+    if (i >= ws.length) return finish(kind, score, ws.length);
+    const w = ws[i]; let letters = shuffle(w.w.split("").map((c, k) => ({ c, k }))); let picked = [];
+    if (letters.map(l => l.c).join("") === w.w && w.w.length > 1) letters = letters.reverse();
+    const render = () => {
+      app.innerHTML = `${gameHeader(exTitle("scramble"), i, ws.length)}<div class="card qcard"><div class="muted">${T("meaning")}</div><b style="font-size:20px">${esc(meaning(w))}</b></div>
+        <div class="slots">${picked.map((l, k) => `<button class="letter slot" data-p="${k}">${l.c}</button>`).join("") || `<span class="muted" style="align-self:center">${T("tapLetters")}</span>`}</div>
+        <div class="slots" style="margin-top:0">${letters.map((l, k) => `<button class="letter" data-l="${k}">${l.c}</button>`).join("")}</div>
+        <div class="row"><button class="btn sec" id="skip">${T("skip")}</button><button class="btn gold" id="hint">${ic("bulb")}${T("hintBtn")}</button></div>`;
+      $("#gq").onclick = () => go("practice");
+      app.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { picked.push(letters.splice(+b.dataset.l, 1)[0]); check(); });
+      app.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { letters.push(picked.splice(+b.dataset.p, 1)[0]); render(); });
+      $("#skip").onclick = () => { practiceMark(w, false); toast(T("answerIs", w.w)); i++; setTimeout(draw, 700); };
+      $("#hint").onclick = () => toast(`${w.w[0].toUpperCase()}… (${T("letters", w.w.length)})`);
+    };
+    const check = () => {
+      if (letters.length) return render();
+      const ok = picked.map(l => l.c).join("") === w.w; haptic(ok ? "success" : "error");
+      if (ok) { practiceMark(w, true); score++; toast(T("correct")); speak(w.w); i++; setTimeout(draw, 600); }
+      else { toast(T("tryAgain")); letters = shuffle(picked); picked = []; setTimeout(render, 500); }
+    };
+    render();
+  };
+  draw();
+}
+
+/* ───────── library ───────── */
+let libQuery = "", libDays = 0;
+function library() {
+  const fsel = S.folders.find(f => f.id === S.libFolder);
+  const words = allWords().filter(w => !fsel || w.fid === fsel.id);
+  const at = now() + libDays * DAY;
+  const cnt = { all: words.length, due: words.filter(w => isDue(w.ref)).length, learning: words.filter(w => !mastered(w.ref)).length, mastered: words.filter(w => mastered(w.ref)).length };
+  const seen = words.filter(w => !isNew(w.ref));
+  const st = { strong: 0, fading: 0, forget: 0 }; seen.forEach(w => st[memState(w.ref, at)]++);
+  const avg = seen.length ? seen.reduce((s, w) => s + retention(w.ref, at), 0) / seen.length : null;
+  const avgCol = avg == null ? "var(--blue)" : avg >= .85 ? "var(--green)" : avg >= .7 ? "var(--amber)" : "var(--red)";
+  app.innerHTML = `<h1 class="page-h">${T("libTitle")}</h1><p class="page-sub">${T("libSub")}</p><hr class="sep">
+    <button class="dropdown" id="lFold">${ic("folder")}${esc(fsel ? fsel.name : T("allFolders"))}<span class="n">${fsel ? fsel.words.length : S.folders.length}</span>${ic("chevD")}</button>
+    <section class="card" style="margin-top:12px">
+      <label class="search">${ic("search")}<input id="lq" type="search" value="${esc(libQuery)}" aria-label="${esc(T("search"))}" placeholder="${esc(T("search"))}"></label>
+      <div class="viewseg"><div class="seg" role="group">${[["memory", "brain", "vMemory"], ["list", "list", "vList"], ["grid", "grid", "vGrid"]].map(([k, i, s]) => `<button data-v="${k}" aria-pressed="${S.libView === k}">${ic(i)}${T(s)}</button>`).join("")}</div></div>
+      <button class="sortsel" id="lSort">${ic("sort")}${T({ az: "sortAZ", new: "sortNew", weak: "sortWeak" }[S.libSort])}</button>
+      <div class="fchips">${[["all", "", "fAll"], ["due", "clock", "fDue"], ["learning", "cap", "fLearning"], ["mastered", "checkc", "fMastered"]].map(([k, i, s]) => `<button class="fchip" data-fl="${k}" aria-pressed="${S.libFilter === k}">${i ? ic(i) : ""}${T(s)} (${cnt[k]})</button>`).join("")}</div>
+    </section>
+    ${S.libView === "memory" ? `<section class="card">
+      <div class="ret"><div class="ret-ring">${ring(avg ?? 0, 128, 12, avgCol)}<div class="c"><b>${avg == null ? "—" : Math.round(avg * 100) + "%"}</b><span>${T("retention")}</span></div></div>
+        <div class="legend"><div><i style="background:var(--green)"></i>${T("stStrong")}<b>${st.strong}</b></div><div><i style="background:var(--amber)"></i>${T("stFading")}<b>${st.fading}</b></div><div><i style="background:var(--red)"></i>${T("stForget")}<b>${st.forget}</b></div><div><i style="background:var(--blue)"></i>${T("stNew")}<b>${words.length - seen.length}</b></div></div></div>
+      <div class="slider-lab"><span>${ic("clock")} ${T("ifNoReview")}</span><b id="lDayLab">${libDays ? T("inDays", libDays) : T("todayW")}</b></div>
+      <input type="range" id="lDays" min="0" max="30" value="${libDays}" aria-label="${esc(T("ifNoReview"))}">
+      <p class="note">${T("estimate")}</p></section>` : ""}
+    <div id="lList" style="margin-top:14px"></div>`;
+  const draw = () => {
+    const q = libQuery.toLowerCase();
+    let rows = words.filter(w => S.libFilter === "all" || (S.libFilter === "due" ? isDue(w.ref) : S.libFilter === "learning" ? !mastered(w.ref) : mastered(w.ref)))
+      .filter(w => !q || w.w.includes(q) || w.ru.toLowerCase().includes(q) || w.ky.toLowerCase().includes(q));
+    rows.sort(S.libSort === "az" ? (a, b) => a.w.localeCompare(b.w) : S.libSort === "new" ? (a, b) => (b.ref.added || 0) - (a.ref.added || 0) : (a, b) => (retention(a.ref, at) ?? 2) - (retention(b.ref, at) ?? 2));
+    const row = w => { const R = retention(w.ref, at), s = memState(w.ref, at);
+      return `<div class="lrow">${S.libView !== "list" ? `<div class="mini-ring">${ring(R ?? 0, 50, 4.5, ST_COLOR[s])}<b>${R == null ? "•" : Math.round(R * 100)}</b></div>` : ""}
+        <button class="main" data-w="${w.w}" data-f="${w.fid}" style="text-align:left"><span class="w" lang="en">${w.w}</span> <span class="lvl">${w.level}</span><div class="tr">${esc(meaning(w))}</div><div class="st ${stClass(s)}">${stLabel(s)}</div></button>
+        ${S.libView !== "grid" ? `<button class="round-btn" data-say="${w.w}" aria-label="Listen ${w.w}">${ic("volume")}</button>` : ""}</div>`; };
+    $("#lList").innerHTML = !words.length ? `<div class="card" style="text-align:center"><p class="muted" style="margin:0 0 12px">${T("libEmpty")}</p><button class="btn" id="lAdd">${ic("plus")}${T("ctaAdd")}</button></div>`
+      : !rows.length ? `<p class="muted" style="text-align:center">${T("nothingFound")}</p>`
+      : S.libView === "grid" ? `<div class="lgrid">${rows.map(row).join("")}</div>` : rows.map(row).join("");
+    $("#lList").querySelectorAll("[data-w]").forEach(b => b.onclick = () => wordSheet(b.dataset.w, +b.dataset.f));
+    $("#lList").querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say));
+    const la = $("#lAdd"); if (la) la.onclick = () => go("add");
+  };
+  $("#lq").oninput = e => { libQuery = e.target.value.trim(); draw(); };
+  app.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { S.libView = b.dataset.v; save(); library(); });
+  app.querySelectorAll("[data-fl]").forEach(b => b.onclick = () => { S.libFilter = b.dataset.fl; save(); library(); });
+  $("#lSort").onclick = () => { S.libSort = { az: "new", new: "weak", weak: "az" }[S.libSort]; save(); library(); };
+  const sl = $("#lDays"); if (sl) sl.oninput = e => { libDays = +e.target.value; library(); setTimeout(() => { const s2 = $("#lDays"); if (s2) s2.focus(); }, 0); };
+  $("#lFold").onclick = folderSheet;
+  draw();
+}
+function folderSheet() {
+  const sel = S.folders.find(f => f.id === S.libFolder);
+  sheet(`<h3 id="sheetTitle">${T("folders")}</h3><div class="stack" style="margin-top:12px">
+    <button class="opt ${!sel ? "sel" : ""}" data-f="all"><span class="ic">${ic("layers")}</span><span class="grow">${T("allFolders")}<small>${allWords().length} ${T("words")}</small></span></button>
+    ${S.folders.map(f => `<button class="opt ${sel === f ? "sel" : ""}" data-f="${f.id}"><span class="ic">${ic("folder")}</span><span class="grow">${esc(f.name)}<small>${f.words.length} ${T("words")}</small></span></button>`).join("")}
+    <button class="opt" id="fNew" style="border-style:dashed"><span class="ic">${ic("plus")}</span>${T("newFolder")}</button></div>
+    ${sel ? `<div class="row" style="margin-top:14px"><button class="btn sec sm" id="fRen">${ic("edit")}${T("rename")}</button><button class="btn sec sm" id="fDel" style="color:var(--rose)">${ic("trash")}${T("del")}</button></div>` : ""}`, () => {
+    document.querySelectorAll("#sheetBody [data-f]").forEach(b => b.onclick = () => { S.libFolder = b.dataset.f === "all" ? "all" : +b.dataset.f; save(); closeSheet(); library(); });
+    $("#fNew").onclick = () => promptName(T("newFolderName"), "", async n => { const f = await createFolder(n); if (f) { S.libFolder = f.id; S.addFolder = f.id; save(); } library(); });
+    if (sel) {
+      $("#fRen").onclick = () => promptName(T("newName"), sel.name, n => { sel.name = n; save(); sync("PATCH", `/folders/${sel.id}`, { name: n }); library(); });
+      $("#fDel").onclick = () => ask(T("delQ", esc(sel.name)), T("yesDel"), () => { S.folders = S.folders.filter(x => x !== sel); S.libFolder = "all"; save(); sync("DELETE", `/folders/${sel.id}`); library(); });
+    }
+  });
+}
+
+/* ───────── notifications ───────── */
+function notifications() {
+  if (!S.onboarded) return [];
+  const due = allWords().filter(w => isDue(w.ref)).length, out = [];
+  if (due) out.push(["clock", "amber", T("nDue", due), () => go("cards")]);
+  if (S.testScore == null && S.efsetScore == null) out.push(["award", "rose", T("nTest"), () => startIltl(() => go("home"))]);
+  return out;
+}
+function openNotifications() {
+  const list = [...notifications(), ["bell", "blue", T("nLesson", S.times.join(", ")), () => go("profile")], ["chat", "violet", T("nChat"), () => go("chat")]];
+  sheet(`<h3 id="sheetTitle">${T("notifications")}</h3><div style="margin-top:8px">${list.map(([i, c, t], k) => `<button class="notif" data-n="${k}"><span class="tile-ic ${c}" style="width:40px;height:40px;border-radius:12px">${ic(i)}</span><span class="grow" style="padding-top:8px;font-weight:700">${esc(t)}</span><span class="chev muted" style="padding-top:8px">${ic("chevR")}</span></button>`).join("")}</div>`, () => {
+    document.querySelectorAll("#sheetBody [data-n]").forEach(b => b.onclick = () => { closeSheet(); list[+b.dataset.n][3](); });
+  });
+}
+
+/* ───────── ILTL Level Test ───────── */
+let iltlState = null;
+function startIltl(onDone) { iltlState = { i: -1, per: {}, onDone }; go("iltl"); }
+function iltl() {
+  const st = iltlState; document.body.classList.add("iltl-mode");
+  const exit = () => { document.body.classList.remove("iltl-mode"); const cb = st.onDone; iltlState = null; cb ? cb() : go("practice"); };
+  if (st.i === -1) {
+    app.innerHTML = `<div class="iltl-wrap"><button class="iltl-x" id="x" aria-label="${esc(T("close"))}">${ic("x")}</button>${ILTL_LOGO}
+      <h2 class="iltl-h">ILTL Level Test</h2><p class="iltl-p">${T("iltlIntro")}</p>
+      <div class="iltl-levels">${LEVELS.map(l => `<span>${l}</span>`).join("")}</div>
+      <button class="btn iltl-btn" id="go">${T("startTest")}</button></div>`;
+    $("#go").onclick = () => { st.i = 0; iltl(); }; $("#x").onclick = exit; return;
+  }
+  if (st.i < TEST.length) {
+    const q = TEST[st.i];
+    app.innerHTML = `<div class="iltl-wrap"><div class="iltl-top"><button class="iltl-x" id="x" aria-label="${esc(T("close"))}">${ic("x")}</button><img src="iltl-logo.svg" alt="ILTL" class="iltl-mini"><span>${T("question")} ${st.i + 1}/${TEST.length}</span></div>
+      <div class="iltl-bar"><i style="width:${st.i / TEST.length * 100}%"></i></div>
+      <span class="iltl-tag">${q.level}</span><h3 class="iltl-q" lang="en">${esc(q.q)}</h3>
+      <div class="stack">${q.opts.map((o, j) => `<button class="opt iltl-opt" data-j="${j}" lang="en">${esc(o)}</button>`).join("")}</div></div>`;
+    $("#x").onclick = exit;
+    app.querySelectorAll("[data-j]").forEach(b => b.onclick = () => {
+      app.querySelectorAll("[data-j]").forEach(x => x.disabled = true); b.classList.add("sel");
+      if (+b.dataset.j === q.ans) st.per[q.level] = (st.per[q.level] || 0) + 1;
+      setTimeout(() => { st.i++; iltl(); }, 250);
+    });
+    return;
+  }
+  const lvl = levelFromResults(st.per), total = Object.values(st.per).reduce((a, b) => a + b, 0);
+  S.level = lvl; S.testScore = total; S.testPer = st.per; S.efsetScore = null; save(); syncProfile(); addXP(20);
+  app.innerHTML = `<div class="iltl-wrap iltl-cert">${ILTL_LOGO}
+    <p class="iltl-p" style="margin-top:14px">${esc(S.name || T("friend"))} · ${new Date().toLocaleDateString(LOCALE[L()])}</p>
+    <div class="iltl-result"><span>${T("yourLevel")}</span><b>${lvl}</b><em>${levelName(lvl)}</em></div>
+    <h3 class="iltl-h" style="font-size:17px;margin-top:18px">${T("byLevelRes")}</h3>
+    ${LEVELS.map(l => { const c = st.per[l] || 0; return `<div class="iltl-row"><span class="iltl-tag">${l}</span><div class="iltl-bar"><i style="width:${c * 25}%"></i></div><b>${c}/4</b>${c >= 3 ? `<small>✓ ${T("passed")}</small>` : "<small></small>"}</div>`; }).join("")}
+    <p class="iltl-p">${T("total")}: <b>${total}/${TEST.length}</b> · ${T("savedRes")}</p>
+    <button class="btn iltl-btn" id="ok">${T("cont")}</button></div>`;
+  $("#ok").onclick = exit;
+}
+
+/* ───────── EF SET ───────── */
+function efsetSheet(after) {
+  sheet(`<h3 id="sheetTitle">${T("efsetTitle")}</h3><p class="muted" style="margin:6px 0 10px">${T("efsetEnter")}</p>
+    <input class="field" id="ef" type="number" inputmode="numeric" min="0" max="100" aria-label="${esc(T("efsetEnter"))}" value="${S.efsetScore ?? ""}">
+    <button class="btn" style="margin-top:12px" id="efok">${T("save")}</button>
+    <button class="link" style="margin-top:10px" id="eflink">${T("efsetTake")}</button>
+    <p class="note">EF SET → CEFR: ${EFSET.map(([lim, l], i) => `${i ? EFSET[i - 1][0] + 1 : 0}–${lim} ${l}`).join(" · ")}</p>`, () => {
+    $("#eflink").onclick = () => openLink("https://www.efset.org/");
+    $("#efok").onclick = () => {
+      const v = $("#ef").value.trim(), n = Number(v);
+      if (v === "" || !Number.isInteger(n) || n < 0 || n > 100) return toast(T("efsetBad"));
+      S.efsetScore = n; S.level = levelFromEfset(n); S.testScore = null; save(); syncProfile();
+      closeSheet(); toast(T("efsetSet", n, S.level)); after ? after() : go(view);
+    };
+  });
+}
+
+/* ───────── AI chat ───────── */
+function chat() {
+  app.innerHTML = `<div class="chat-head"><button class="round-btn" id="cb" aria-label="${esc(T("back"))}">${ic("back")}</button><h3 style="flex:1;text-align:center">${T("chatTitle")}</h3><span style="width:44px"></span></div>
+    <div class="chat" id="msgs"></div>`;
+  const bar = document.createElement("div"); bar.className = "chat-bar glass"; bar.id = "chatBar";
+  bar.innerHTML = `<textarea id="mi" rows="1" aria-label="${esc(T("chatPh"))}" placeholder="${esc(T("chatPh"))}"></textarea><button id="ms" aria-label="Send">${ic("send")}</button>`;
+  document.body.appendChild(bar);
+  const msgs = $("#msgs"), input = $("#mi"), sendBtn = $("#ms");
+  $("#cb").onclick = () => go(tab);
+  const render = () => {
+    msgs.innerHTML = `<div class="msg bot">${esc(T("chatHi"))}</div>` + S.chat.map(m => `<div class="msg ${m.role === "user" ? "me" : m.err ? "err" : "bot"}">${esc(m.content)}</div>`).join("")
+      + (S.chat.length ? "" : `<div class="chips">${["q1", "q2", "q3", "q4"].map(k => `<button class="chip" data-q="${k}">${T(k)}</button>`).join("")}</div>`);
+    msgs.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { input.value = T(b.dataset.q); input.focus(); });
+    window.scrollTo(0, document.body.scrollHeight);
+  };
+  async function send() {
+    const text = input.value.trim(); if (!text) return;
+    input.value = ""; S.chat.push({ role: "user", content: text }); S.chat = S.chat.slice(-30); bump("chat"); render();
+    if (!API.on || !S.ai) { S.chat.push({ role: "assistant", content: API.on ? STR.aiErr.not_configured[LI()] : T("aiOff"), err: true }); save(); return render(); }
+    sendBtn.disabled = true;
+    msgs.insertAdjacentHTML("beforeend", `<div class="msg bot typing"><span></span><span></span><span></span></div>`); window.scrollTo(0, document.body.scrollHeight);
+    let reply, err = false;
+    try { const r = await api("POST", "/ai", { messages: S.chat.filter(m => !m.err).map(({ role, content }) => ({ role, content })) }); if (r.reply) reply = r.reply; else { reply = (STR.aiErr[r.error] || STR.aiErr.busy)[LI()]; err = true; } }
+    catch (e) { reply = STR.aiErr.busy[LI()]; err = true; }
+    S.chat.push({ role: "assistant", content: reply, err }); S.chat = S.chat.slice(-30); save();
+    sendBtn.disabled = false; render();
+  }
+  sendBtn.onclick = send;
+  input.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } };
+  render();
+}
+
+/* ───────── profile (menu) ───────── */
+function profile() {
+  const times = ["07:00", "09:00", "13:00", "18:00", "20:00", "22:00"];
+  const src = S.testScore != null ? `ILTL: ${S.testScore}/24` : S.efsetScore != null ? `EF SET: ${S.efsetScore}` : T("selfLbl");
+  app.innerHTML = `<div class="chat-head"><button class="round-btn" id="pb" aria-label="${esc(T("back"))}">${ic("back")}</button><h2 style="flex:1">${T("profile")}</h2></div>
+    <section class="card" style="margin-top:12px"><div class="streak-head"><span class="tile-ic rose">${ic("user")}</span><div class="grow"><div class="t-strong">${esc(S.name || T("friend"))}</div><div class="muted">${S.xp} XP · ${T("streakN", curStreak())}</div></div></div>
+      <dl class="kv"><dt>${T("goal")}</dt><dd>${goalName(S.goal)} <button class="txt-btn" id="cg">${T("changeGoal")}</button></dd>
+      <dt>${T("level")}</dt><dd><b>${S.level}</b> — ${levelName(S.level)} <span class="muted">(${src})</span></dd>
+      <dt>${T("difficulties")}</dt><dd>${S.obstacles.filter(o => OBSTACLES[o]).map(o => `${OBSTACLES[o][0]} ${OBSTACLES[o][1][L()]}`).join("<br>") || "—"}</dd></dl>
+      <div class="row"><button class="btn sm" id="iltlb">${ic("award")}${T("takeIltl")}</button><button class="btn sec sm" id="efb">${ic("chart")}EF SET</button></div></section>
+    <section class="card"><div class="card-head"><h2>${T("mascotTitle")}</h2></div>${mascotGrid()}</section>
+    <section class="card"><div class="card-head"><h2>${ic("globe")} ${T("language")}</h2></div>
+      <div class="chips">${Object.entries(LANGS).map(([k, v]) => `<button class="chip ${L() === k ? "in" : ""}" data-lang="${k}" aria-pressed="${L() === k}">${v}</button>`).join("")}</div></section>
+    <section class="card"><div class="card-head"><h2>${ic("clock")} ${T("studyTime")}</h2></div>
+      <div class="row"><button class="opt ${S.perDay === 1 ? "sel" : ""}" data-pd="1" style="justify-content:center">${T("once")}</button><button class="opt ${S.perDay === 2 ? "sel" : ""}" data-pd="2" style="justify-content:center">${T("twice")}</button></div>
+      <p class="muted" style="margin:14px 0 8px">${T("chooseTimes", S.perDay)}</p>
+      <div class="chips">${times.map(t => `<button class="chip ${S.times.includes(t) ? "in" : ""}" data-t="${t}" aria-pressed="${S.times.includes(t)}">${t}</button>`).join("")}</div>
+      <div class="row" style="margin-top:12px"><input class="field" type="time" id="ct" aria-label="${esc(T("studyTime"))}"><button class="btn sec sm" id="cta" style="flex:.6">${T("addTime")}</button></div>
+      <p class="note">${API.on ? T("synced") : T("remindBot")}</p></section>
+    <button class="txt-btn" style="margin:18px auto 0;display:block;color:var(--muted)" id="reset">${T("reset")}</button>`;
+  $("#pb").onclick = () => go(tab);
+  bindMascotGrid(app, () => profile());
+  $("#cg").onclick = () => { retesting = "goal"; ob.step = 0; go("profile"); };
+  $("#iltlb").onclick = () => startIltl(() => go("profile"));
+  $("#efb").onclick = () => efsetSheet(() => go("profile"));
+  app.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { S.lang = b.dataset.lang; S.trLang = null; save(); syncProfile(); go("profile"); });
+  app.querySelectorAll("[data-pd]").forEach(b => b.onclick = () => { S.perDay = +b.dataset.pd; S.times = S.times.slice(0, S.perDay); save(); syncProfile(); profile(); });
+  const setTime = t => { if (S.times.includes(t)) { if (S.times.length > 1) S.times = S.times.filter(x => x !== t); } else { S.times.push(t); while (S.times.length > S.perDay) S.times.shift(); } S.times.sort(); save(); syncProfile(); profile(); };
+  app.querySelectorAll("[data-t]").forEach(b => b.onclick = () => setTime(b.dataset.t));
+  $("#cta").onclick = () => { const v = $("#ct").value; if (v) setTime(v); };
+  $("#reset").onclick = () => ask(T("resetQ"), T("yesClear"), () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); });
+}
+
+(async () => {
+  if (tg && tg.initData) {
+    try { const d = await api("GET", "/state"); API.on = true; Object.assign(S, d); if (!LANGS[S.lang]) S.lang = null; if (!S.level) S.onboarded = false; }
+    catch (e) { /* static hosting: work offline with localStorage */ }
+  }
+  if (!S.lang && S.onboarded) S.lang = guessLang() || "en";
+  ob.step = S.lang ? 0 : -1;
+  save(); go(params.get("tab") && TABS.some(t => t[0] === params.get("tab")) ? params.get("tab") : "home");
+})();
+}
+</script>
+</body>
+</html>

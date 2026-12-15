@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-label="ILTL — Involve Learners to Learn">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF3B3B"/><stop offset="1" stop-color="#C8000F"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9CCD3"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" rx="28" fill="#000"/>
+  <!-- red swoosh around the letters -->
+  <path d="M120 190 C 40 250, 70 345, 260 340 C 300 339, 330 334, 360 328 C 300 340, 120 350, 95 300 C 80 265, 100 225, 120 190 Z" fill="url(#red)"/>
+  <path d="M410 118 C 520 105, 560 150, 500 215 C 485 232, 465 246, 450 255 C 520 200, 530 150, 470 135 C 450 130, 430 128, 410 118 Z" fill="url(#red)"/>
+  <!-- open book -->
+  <path d="M300 170 C 262 150, 222 148, 182 160 L 176 174 C 216 164, 258 166, 300 184 Z" fill="url(#silver)"/>
+  <path d="M300 170 C 338 150, 378 148, 418 160 L 424 174 C 384 164, 342 166, 300 184 Z" fill="url(#silver)"/>
+  <!-- graduation cap -->
+  <path d="M300 48 L 372 80 L 300 110 L 228 80 Z" fill="url(#silver)"/>
+  <path d="M254 92 L 254 124 C 280 140, 320 140, 346 124 L 346 92 L 300 112 Z" fill="#D9DCE2"/>
+  <path d="M300 80 L 356 92 L 356 122" stroke="#E0101E" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="356" cy="126" r="6" fill="#E0101E"/>
+  <path d="M352 130 L 360 130 L 362 150 L 350 150 Z" fill="#E0101E"/>
+  <!-- ILTL -->
+  <text x="300" y="282" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="128" letter-spacing="-4" fill="url(#silver)">IL<tspan fill="url(#red)">T</tspan>L</text>
+  <!-- tagline -->
+  <text x="300" y="322" text-anchor="middle" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#fff">INVOLVE <tspan fill="#FF2A2A">LEARNERS</tspan> TO LEARN</text>
+  <path d="M170 338 L 250 336 L 246 342 L 166 344 Z M 350 336 L 430 338 L 434 344 L 354 342 Z" fill="#E0101E"/>
+</svg>
