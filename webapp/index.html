@@ -1253,7 +1253,39 @@ function wordSheet(word, fid, onBack) {
     };
   });
 }
-function speak(t, rate = .9) { try { const u = new SpeechSynthesisUtterance(t); u.lang = "en-GB"; u.rate = rate; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+/* pronunciation: recorded mp3 for built-in words, device voice as fallback */
+const slugOf = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const hasAudio = t => !!BY[String(t).trim()] || !!BY[String(t).trim().toLowerCase()];
+let _au = null, _voice = null;
+function enVoice() {
+  if (_voice || !("speechSynthesis" in window)) return _voice;
+  const vs = speechSynthesis.getVoices() || [];
+  _voice = vs.find(v => /^en[-_]GB/i.test(v.lang)) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+  return _voice;
+}
+if ("speechSynthesis" in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { _voice = null; enVoice(); }; } catch (e) {} }
+function ttsSpeak(t, rate) {
+  if (!("speechSynthesis" in window)) return toast(T("noSound"));
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t); u.lang = "en-GB"; u.rate = rate;
+    const v = enVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+    setTimeout(() => { try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) {} }, 60);
+  } catch (e) {}
+}
+function speak(t, rate = .9) {
+  t = String(t || "").trim(); if (!t) return;
+  if (!hasAudio(t)) return ttsSpeak(t, rate);
+  try {
+    if (!_au) _au = new Audio();
+    _au.pause();
+    _au.src = "audio/" + slugOf(t) + ".mp3";
+    _au.playbackRate = rate < .8 ? .7 : 1;
+    try { _au.preservesPitch = true; } catch (e) {}
+    _au.onerror = () => ttsSpeak(t, rate);
+    const p = _au.play(); if (p && p.catch) p.catch(err => { if (err && err.name !== "AbortError") ttsSpeak(t, rate); });
+  } catch (e) { ttsSpeak(t, rate); }
+}
 
 /* ───────── sheet (dialog) ───────── */
 let sheetOpener = null;
@@ -1305,7 +1337,7 @@ const EXS = [
   ["sentence", "edit", "g-crimson", "exSentence", 1], ["quiz", "target", "g-blue", "exQuiz", 2], ["gap", "gap", "g-amber", "exGap", 2],
   ["match", "link", "g-violet", "exMatch", 3], ["scramble", "type", "g-green", "exSpell", 2], ["listen", "headphones", "g-pink", "exListen", 1],
 ];
-const hasSpeech = () => "speechSynthesis" in window;
+const hasSpeech = () => "speechSynthesis" in window || allWords().some(w => hasAudio(w.w));
 function practice() {
   const n = allWords().length, aiOn = API.on && S.ai;
   app.innerHTML = `<h1 class="page-h">${T("practiceTitle")}</h1><p class="page-sub">${T("practiceSub")}</p><hr class="sep">
@@ -1406,6 +1438,7 @@ function gap(ws, kind) {
     return `<div class="muted">${T("qBlank")}</div><i style="font-size:19px" lang="en">${esc(b !== w.ex ? b : w.def)}</i><p class="muted" style="margin:10px 0 0">${T("meaning")}: <b style="color:var(--text)">${esc(meaning(w))}</b></p>`; });
 }
 function listen(ws, kind) {
+  if (!("speechSynthesis" in window)) { const a = ws.filter(w => hasAudio(w.w)); if (a.length) ws = a; }
   typed(ws, kind, exTitle("listen"), () => `<div class="row"><button class="btn" id="play">${ic("volume")}${T("listenAgain")}</button><button class="btn sec" id="slow">${T("slow")}</button></div>`,
     w => { $("#play").onclick = () => speak(w.w); $("#slow").onclick = () => speak(w.w, .55); setTimeout(() => speak(w.w), 300); });
 }
