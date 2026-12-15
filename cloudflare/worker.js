@@ -199,7 +199,7 @@ async function aiReply(env, uid, history) {
   const words = (await D.prepare("SELECT fw.word FROM folder_words fw JOIN folders f ON f.id=fw.folder_id WHERE f.user_id=? LIMIT 60").bind(uid).all()).results.map(r => r.word);
   const system = SYSTEM.replace(/\{name\}/g, u.name || "learner").replace(/\{lang_name\}/g, LANG_NAMES[u.lang] || "English")
     .replace(/\{level\}/g, u.level || "unknown").replace(/\{goal\}/g, u.goal || "general English").replace(/\{words\}/g, words.join(", ") || "none yet");
-  const model = env.GEMINI_MODEL || "gemini-flash-latest";
+  const model = env.GEMINI_MODEL || "gemini-flash-lite-latest";
   const base = env.GEMINI_URL || "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent";
   let r, data;
   try {

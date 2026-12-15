@@ -10,6 +10,6 @@
   },
   "d1_databases": [{ "binding": "DB", "database_name": "invole-db" }],
   "triggers": { "crons": ["* * * * *"] },
-  "vars": { "TIMEZONE": "Asia/Tashkent", "GEMINI_MODEL": "gemini-flash-latest" },
+  "vars": { "TIMEZONE": "Asia/Tashkent", "GEMINI_MODEL": "gemini-flash-lite-latest" },
   "observability": { "enabled": true }
 }

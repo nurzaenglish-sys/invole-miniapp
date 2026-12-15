@@ -14,7 +14,7 @@ import aiohttp
 import anthropic
 
 MODEL = os.getenv("AI_MODEL", "claude-opus-5-5")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest")
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 MAX_TURNS = 20            # messages of history sent to the model
 MAX_CHARS = 1000          # per user message
