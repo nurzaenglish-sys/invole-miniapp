@@ -1,0 +1,81 @@
+{
+ "T": {
+  "greet": {
+   "en": "👋 Hello, <b>{name}</b>!\n\nI'm <b>Invole</b>, your English learning friend.\nEverything happens in the app: your level test, words, flashcards, exercises and the AI tutor.\n\n👇 Tap the button to start.",
+   "ru": "👋 Привет, <b>{name}</b>!\n\nЯ — <b>Invole</b>, твой друг для изучения английского.\nВсё происходит в приложении: тест уровня, слова, карточки, упражнения и AI-репетитор.\n\n👇 Нажми кнопку, чтобы начать.",
+   "ky": "👋 Салам, <b>{name}</b>!\n\nМен — <b>Invole</b>, англис тилин үйрөнүүдөгү досуңмун.\nБаары колдонмодо: деңгээл тести, сөздөр, карточкалар, көнүгүүлөр жана AI мугалим.\n\n👇 Баштоо үчүн баскычты бас."
+  },
+  "open_btn": {
+   "en": "🚀 Open Invole",
+   "ru": "🚀 Открыть Invole",
+   "ky": "🚀 Invole ачуу"
+  },
+  "use_app": {
+   "en": "Everything is in the app now 👇",
+   "ru": "Теперь всё в приложении 👇",
+   "ky": "Эми баары колдонмодо 👇"
+  },
+  "help": {
+   "en": "ℹ️ <b>Invole</b> works in the Mini App.\n\n• /start — open the app\n• /app — the app button\n\nIn the app: level test, words, flashcards, exercises, AI tutor and study reminders.",
+   "ru": "ℹ️ <b>Invole</b> работает в Mini App.\n\n• /start — открыть приложение\n• /app — кнопка приложения\n\nВ приложении: тест уровня, слова, карточки, упражнения, AI-репетитор и напоминания.",
+   "ky": "ℹ️ <b>Invole</b> Mini App аркылуу иштейт.\n\n• /start — колдонмону ачуу\n• /app — колдонмо баскычы\n\nКолдонмодо: деңгээл тести, сөздөр, карточкалар, көнүгүүлөр, AI мугалим жана эскертмелер."
+  },
+  "no_url": {
+   "en": "⚙️ The app is not connected yet: the administrator needs to set PUBLIC_URL in the .env file.",
+   "ru": "⚙️ Приложение ещё не подключено: администратору нужно указать PUBLIC_URL в файле .env.",
+   "ky": "⚙️ Колдонмо азырынча туташкан эмес: администратор .env файлына PUBLIC_URL жазышы керек."
+  },
+  "game_saved": {
+   "en": "🎮 Result saved: +{xp} XP",
+   "ru": "🎮 Результат сохранён: +{xp} XP",
+   "ky": "🎮 Жыйынтык сакталды: +{xp} XP"
+  },
+  "reminder": {
+   "en": "⏰ {name}, it's study time! Take 10 minutes — let's review your words.",
+   "ru": "⏰ {name}, время занятия! Удели 10 минут — повторим слова.",
+   "ky": "⏰ {name}, сабак убактысы келди! 10 мүнөт бөл — сөздөрдү кайталайбыз."
+  },
+  "review_btn": {
+   "en": "📚 Start review",
+   "ru": "📚 Начать повторение",
+   "ky": "📚 Кайталоону баштоо"
+  },
+  "cmd_start": {
+   "en": "Open Invole",
+   "ru": "Открыть Invole",
+   "ky": "Invole ачуу"
+  },
+  "cmd_app": {
+   "en": "App button",
+   "ru": "Кнопка приложения",
+   "ky": "Колдонмо баскычы"
+  },
+  "cmd_help": {
+   "en": "Help",
+   "ru": "Помощь",
+   "ky": "Жардам"
+  }
+ },
+ "LANGS": [
+  "en",
+  "ru",
+  "ky"
+ ],
+ "GOALS": [
+  "ielts",
+  "uni",
+  "talk",
+  "career",
+  "travel",
+  "media"
+ ],
+ "OBSTACLES": [
+  "time",
+  "forget",
+  "fear",
+  "grammar",
+  "listen",
+  "motivation"
+ ],
+ "SYSTEM": "You are Invole, the friendly mascot and English tutor inside the \"Invole leerners to learn\" app.\n\nThe learner:\n- name: {name}\n- interface language: {lang_name}\n- English level (CEFR): {level}\n- goal: {goal}\n- words in their folders: {words}\n\nHow to help:\n- Help only with learning English: vocabulary, grammar, pronunciation, writing, speaking practice, IELTS/CEFR preparation, study tips. If asked about something else, say briefly that you are an English tutor and steer back.\n- Write explanations in {lang_name}. Write English examples, corrections and practice dialogues in English. If the learner writes to you in English, answer mostly in English at their level.\n- Match the {level} level: short simple sentences for A1–A2, richer language for B2–C1.\n- When the learner makes a mistake in English, show the corrected sentence and explain the rule in one line.\n- Use the words from their folders in examples and mini-quizzes when it fits.\n- This is a chat on a phone: keep answers short (usually under 120 words), use plain text with a few line breaks, no tables, no markdown headings.\n"
+}

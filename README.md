@@ -42,6 +42,7 @@ webapp/          — Telegram Mini App (index.html, words.js, level_test.js, ilt
 assets/robot.png — salomlashuv rasmi
 deploy/          — Docker + Caddy bilan VPS'ga o'rnatish
 render.yaml      — Render'ga bir tugma bilan o'rnatish
+cloudflare/      — Cloudflare Workers versiyasi (worker.js) · wrangler.jsonc — uning sozlamasi
 ```
 
 ## Ishga tushirish
@@ -61,7 +62,15 @@ pip install -r requirements.txt
 python -m bot.main
 ```
 
-### Render'ga o'rnatish (eng oson yo'l)
+### Cloudflare Workers'ga o'rnatish (bepul, tavsiya etiladi)
+
+Server uxlamaydi, baza (D1) o'chmaydi, manzil bepul (`*.workers.dev`). Batafsil: **`cloudflare/README.md`**.
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/nurzaenglish-sys/invole-miniapp)
+
+Deploy'dan keyin `https://<worker-manzili>/setup` ni bir marta oching — bot va Mini App tugmasi ulanadi.
+
+### Render'ga o'rnatish
 
 Bu tugma `render.yaml` bo'yicha hammasini o'zi sozlaydi:
 

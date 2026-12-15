@@ -1,0 +1,15 @@
+// Cloudflare Workers (free): bot + Mini App + API + AI + reminders. See cloudflare/README.md
+{
+  "name": "invole-bot",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./webapp",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/tg/*", "/setup", "/health", "/app", "/app/"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "invole-db" }],
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": { "TIMEZONE": "Asia/Tashkent", "GEMINI_MODEL": "gemini-flash-latest" },
+  "observability": { "enabled": true }
+}
