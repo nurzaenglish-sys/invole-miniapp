@@ -119,3 +119,7 @@ AI chat va eslatmalar ishlamaydi.
 ```bash
 python3 -c "import json;open('webapp/words.js','w').write('window.WORDS = '+json.dumps(json.load(open('data/words.json')),ensure_ascii=False)+';\n')"
 ```
+
+## Группы, уроки по книгам и ОРТ
+
+Cloudflare-версия умеет вести группы по уровням (A1–C2) и группу подготовки к ОРТ: темы по 4 навыкам, уроки по расписанию, опросы, домашние задания с автопроверкой в Mini App, приём в группу по уровню и отчёты учителю. Подробно — `cloudflare/README.md`; уроки из книг загружаются файлом (`lessons/README.md`).

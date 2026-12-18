@@ -3,6 +3,7 @@
 // Same behaviour as the Python server in ../bot (web.py, main.py, srs.py, ai.py).
 import WORDS from "../data/words.json";
 import TEXTS from "./texts.json";
+import { CLASS_SCHEMA, classesApi, classesCron, onClassUpdate, onTeacherDM } from "./classes.js";
 
 const WORD_SET = new Set(Object.values(WORDS).flat().map(w => w.w));
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
@@ -19,6 +20,7 @@ const SCHEMA = [
     wrong INTEGER DEFAULT 0, ivl REAL DEFAULT 0, due INTEGER DEFAULT 0, added INTEGER DEFAULT 0, PRIMARY KEY (folder_id, word))`,
   `CREATE TABLE IF NOT EXISTS ai_usage (user_id INTEGER NOT NULL, ts INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
+  ...CLASS_SCHEMA,
 ];
 let schemaReady = false;
 async function db(env) {
@@ -168,6 +170,8 @@ async function api(request, env, path) {
     return json({ ok: true });
   }
   if (path === "/ai" && m === "POST") return json(await aiReply(env, uid, (await body()).messages));
+  const cr = await classesApi(env, tg, D, uid, path, m, m === "POST" ? await body() : {});
+  if (cr) { const { status, ...rest } = cr; return json(rest, status || 200); }
   return json({ error: "not_found" }, 404);
 }
 
@@ -236,9 +240,13 @@ async function tg(env, method, payload) {
 const appUrl = origin => `${origin}/`;
 const appKb = (lang, origin, key = "open_btn") => ({ inline_keyboard: [[{ text: t(lang, key), web_app: { url: appUrl(origin) } }]] });
 
+const START_PAGES = { lesson: "lesson", hw: "lesson", join: "groups", ort: "ort", groups: "groups" };
 async function onUpdate(env, update, origin) {
+  const D = await db(env);
+  if (update.chat_join_request || update.poll_answer || (update.message && update.message.chat?.type !== "private")) return onClassUpdate(env, tg, D, update, origin);
   const m = update.message;
   if (!m || !m.from || m.chat?.type !== "private") return;
+  if (/^\/(teacher|channel)\b/.test(m.text || "") || m.document) { await upsertUser(env, m.from.id, m.from.first_name || "friend"); if (await onTeacherDM(env, tg, D, m, origin)) return; }
   const uid = m.from.id, first = m.from.first_name || "friend";
   const u = await getUser(env, uid);
   const lang = norm(u?.lang || guessLang(m.from.language_code));
@@ -247,6 +255,13 @@ async function onUpdate(env, update, origin) {
     let xp = 0; try { xp = parseInt(JSON.parse(m.web_app_data.data).xp, 10) || 0; } catch {}
     if (xp > 0 && xp <= 200 && u) { await addXp(env, uid, xp); await tg(env, "sendMessage", { chat_id: uid, text: t(lang, "game_saved", { xp }) }); }
     return;
+  }
+  const sp = text.match(/^\/start\s+(lesson|hw|join|ort|groups)(?:_([A-Z0-9]+-\d+))?$/);
+  if (sp) {
+    await upsertUser(env, uid, first);
+    const page = START_PAGES[sp[1]], url = `${appUrl(origin)}?open=${page}${sp[2] ? "&id=" + sp[2] : ""}${sp[1] === "hw" ? "&hw=1" : ""}`;
+    const label = { lesson: sp[1] === "hw" ? "✅ Открыть домашнее задание" : "📘 Открыть урок", groups: "🧭 Тест и мои группы", ort: "⏱ Начать пробный тест" }[page];
+    return tg(env, "sendMessage", { chat_id: uid, text: "👇", reply_markup: { inline_keyboard: [[{ text: label, web_app: { url } }]] } });
   }
   if (/^\/start\b/.test(text)) {
     await upsertUser(env, uid, first);
@@ -259,7 +274,9 @@ async function onUpdate(env, update, origin) {
 
 async function setup(env, origin) {
   const secret = await webhookSecret(env), out = {};
-  out.webhook = (await tg(env, "setWebhook", { url: `${origin}/tg/webhook`, secret_token: secret, allowed_updates: ["message"] })).ok;
+  out.webhook = (await tg(env, "setWebhook", { url: `${origin}/tg/webhook`, secret_token: secret, allowed_updates: ["message", "chat_join_request", "poll_answer"] })).ok;
+  const me = await tg(env, "getMe", {});
+  if (me?.result?.username) await (await db(env)).prepare("INSERT INTO meta (k, v) VALUES ('bot_username', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(me.result.username).run();
   out.menu = (await tg(env, "setChatMenuButton", { menu_button: { type: "web_app", text: "Invole", web_app: { url: appUrl(origin) } } })).ok;
   for (const lang of LANGS) {
     const commands = ["start", "app", "help"].map(c => ({ command: c, description: t(lang, `cmd_${c}`) }));
@@ -301,5 +318,6 @@ export default {
   },
   async scheduled(event, env, ctx) {
     ctx.waitUntil(reminders(env));
+    ctx.waitUntil(db(env).then(D => classesCron(env, tg, D)).catch(e => console.log("classes cron failed", String(e))));
   },
 };

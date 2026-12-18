@@ -83,6 +83,38 @@
   .pill svg.i { --ic: 17px; }
   @media (max-width: 430px) { .brand-name { display: none; } .cap { padding-right: 4px; } .top-in { gap: 6px; } .top-r { gap: 4px; } .pill { padding: 0 10px 0 5px; } }
 
+
+  /* groups & lessons */
+  .grp { display: flex; align-items: center; gap: 12px; }
+  .grp .lv { min-width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-weight: 900; background: linear-gradient(135deg, var(--crimson), var(--crimson-2)); color: #fff; }
+  .grp .lv.ort { background: linear-gradient(135deg, #F7C04A, #E08A00); color: #1B1F33; font-size: 13px; }
+  .les-sec { margin-top: 14px; }
+  .les-sec h3 { font-size: 16px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .vrow { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .vrow .ipa { color: var(--muted); font-size: 13px; }
+  .vrow .say { margin-left: auto; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.07); }
+  .ftab { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ftab td { border: 1px solid rgba(255,255,255,.1); padding: 6px 8px; vertical-align: top; }
+  .ftab tr:first-child td { font-weight: 800; background: rgba(255,255,255,.05); }
+  .exi { margin: 8px 0 12px; }
+  .exi .q { font-size: 15px; margin-bottom: 6px; }
+  .exi .field { padding: 10px 12px; font-size: 15px; }
+  .exi.good .field { border-color: var(--green); }
+  .exi.bad .field { border-color: var(--red); }
+  .exi .fix { font-size: 13px; margin-top: 4px; color: var(--green); font-weight: 700; }
+  .tfb { display: flex; gap: 8px; margin-top: 6px; }
+  .tfb button { flex: 1; padding: 9px; border-radius: 12px; background: rgba(255,255,255,.07); font-weight: 800; }
+  .tfb button.sel { background: var(--navy-2); color: #fff; }
+  .tfb.good button.sel { background: var(--green); color: #08130D; }
+  .tfb.bad button.sel { background: var(--red); color: #fff; }
+  .score-big { font-size: 40px; font-weight: 900; text-align: center; margin: 6px 0; }
+  details.model summary { cursor: pointer; font-weight: 800; color: var(--gold, #F7C04A); }
+  .ortq .opts { display: grid; gap: 8px; margin-top: 8px; }
+  .ortq .opts button { text-align: left; padding: 11px 12px; border-radius: 12px; background: rgba(255,255,255,.06); }
+  .ortq .opts button.sel { background: var(--navy-2); color: #fff; }
+  .ortq .opts button.right { background: rgba(60,203,143,.25); }
+  .ortq .opts button.wrong { background: rgba(255,80,80,.25); }
+  .timer { position: sticky; top: 8px; z-index: 5; text-align: center; font-weight: 900; padding: 8px; border-radius: 14px; }
   /* bottom nav */
   .tabs { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); width: calc(100% - 20px); max-width: 520px; z-index: 25; display: flex; padding: 6px; border-radius: 30px; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
   .tabs button { flex: 1; min-height: 58px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 11.5px; font-weight: 700; }
@@ -486,7 +518,7 @@ const ICONS = {
   volume: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
   bulb: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
-  chevR: '<path d="m9 6 6 6-6 6"/>',
+  chevR: '<path d="m9 6 6 6-6 6"/>', chevL: '<path d="m15 6-6 6 6 6"/>',
   chevD: '<path d="m6 9 6 6 6-6"/>',
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
@@ -644,6 +676,24 @@ const STR = {
   remindBot: ["The Telegram bot sends the reminders.", "Напоминания присылает Telegram-бот.", "Эскертмелерди Telegram бот жөнөтөт."],
   reset: ["Clear my data", "Очистить данные", "Маалыматтарды тазалоо"], resetQ: ["Delete all data on this device?", "Удалить все данные на этом устройстве?", "Бул түзмөктөгү бардык маалымат өчүрүлсүнбү?"], yesClear: ["Yes, clear", "Да, очистить", "Ооба, тазала"],
   changeGoal: ["Change goal", "Сменить цель", "Максатты өзгөртүү"],
+  grpCard: ["Groups & lessons", "Группы и уроки", "Топтор жана сабактар"], grpCardSub: ["Lessons from the books, homework, ORT", "Уроки по книгам, ДЗ, ОРТ", "Китептер боюнча сабактар, үй тапшырма, ЖРТ"],
+  grpTitle: ["My groups", "Мои группы", "Менин топторум"], grpSub: ["Join the group of your level: lessons for 4 skills every day.", "Вступите в группу своего уровня: уроки по 4 навыкам каждый день.", "Деңгээлиңиздин тобуна кошулуңуз: ар күнү 4 көндүм боюнча сабак."],
+  grpLevel: lv => [`Your level: ${lv}`, `Ваш уровень: ${lv}`, `Сиздин деңгээл: ${lv}`], joinBtn: ["Join", "Вступить", "Кошулуу"],
+  forLevel: lv => [`For level ${lv}`, `Для уровня ${lv}`, `${lv} деңгээли үчүн`], ortGroup: ["ORT & Olympiad prep", "Подготовка к ОРТ и олимпиаде", "ЖРТ жана олимпиадага даярдык"],
+  takeTest: ["Take the level test", "Пройти тест уровня", "Деңгээл тестин тапшыруу"], noGroups: ["The teacher hasn't opened groups yet.", "Учитель ещё не открыл группы.", "Мугалим топторду азырынча ачкан жок."],
+  offlineGrp: ["Open the app from the bot to see groups and lessons.", "Откройте приложение из бота, чтобы увидеть группы и уроки.", "Топторду жана сабактарды көрүү үчүн тиркемени боттон ачыңыз."],
+  lessonsT: ["Lessons", "Уроки", "Сабактар"], joinFirst: ["Join your level group to open the lessons.", "Вступите в группу своего уровня, чтобы открыть уроки.", "Сабактарды ачуу үчүн деңгээлиңиздин тобуна кошулуңуз."],
+  vocabT: ["Vocabulary", "Слова урока", "Сабактын сөздөрү"], ruleT: ["Grammar", "Правило", "Эреже"], rememberT: ["Remember", "Запомни", "Эсте"],
+  mistakesT: ["Typical mistakes", "Частые ошибки", "Көп кетчү каталар"], readingT: ["Reading", "Чтение", "Окуу"], exT: ["Homework", "Домашнее задание", "Үй тапшырма"],
+  funT: ["Fun Time: build the sentence", "Fun Time: собери предложение", "Fun Time: сүйлөм түз"], speakT: ["Speaking", "Говорение", "Сүйлөө"], writeT: ["Writing", "Письмо", "Жазуу"],
+  modelT: ["Model answer", "Пример ответа", "Үлгү жооп"], writeHere: ["Write your answer here…", "Напишите ответ здесь…", "Жоопту бул жерге жазыңыз…"],
+  openAns: ["your own answer", "свой ответ", "өз жообуң"], submitHw: ["Submit homework", "Сдать домашнее задание", "Үй тапшырманы тапшыруу"],
+  hwScore: (a, b) => [`Result: ${a} / ${b}`, `Результат: ${a} из ${b}`, `Жыйынтык: ${a} / ${b}`], hwSent: ["Sent to the teacher ✅", "Отправлено учителю ✅", "Мугалимге жөнөтүлдү ✅"],
+  hwPrev: (a, b) => [`Submitted: ${a}/${b}. You can improve and resubmit.`, `Уже сдано: ${a}/${b}. Можно исправить и сдать снова.`, `Тапшырылган: ${a}/${b}. Оңдоп кайра тапшырсаңыз болот.`],
+  speakHint: ["Record a voice message in the group's Speaking topic.", "Запишите голосовое в теме Speaking вашей группы.", "Топтун Speaking темасына үн билдирүү жаздырыңыз."],
+  ortTitle: ["ORT mock test", "Пробный тест ОРТ", "ЖРТ сынамык тести"], ortSub: ["20 questions · 30 minutes · English subject test format", "20 вопросов · 30 минут · формат предметного теста по английскому", "20 суроо · 30 мүнөт · англис тили предметтик тестинин форматы"],
+  ortStart: ["Start", "Начать", "Баштоо"], ortFinish: ["Finish", "Завершить", "Бүтүрүү"], back: ["Back", "Назад", "Артка"],
+  notFound: ["Lesson not found", "Урок не найден", "Сабак табылган жок"], teacherAll: ["Teacher: all levels", "Учитель: все уровни", "Мугалим: бардык деңгээлдер"],
   noServer: ["Can't reach the server", "Нет связи с сервером", "Сервер менен байланыш жок"],
   nDue: n => [`${n} words are due for review`, `${n} слов пора повторить`, `${n} сөздү кайталоо убагы келди`], nLesson: t => [`Your lesson time: ${t}`, `Время занятия: ${t}`, `Сабак убактың: ${t}`],
   nTest: ["Not sure about your level? Take the ILTL Level Test", "Не уверен в уровне? Пройди ILTL Level Test", "Деңгээлиңе ишенбейсиңби? ILTL Level Test тапшыр"],
@@ -939,7 +989,7 @@ function go(v) {
   window.scrollTo(0, 0); save();
   if (v === "iltl") return iltl();
   if (!S.onboarded || retesting) return onboard();
-  ({ home, cards, add: addView, practice, library, profile, chat })[v]();
+  ({ home, cards, add: addView, practice, library, profile, chat, groups: groupsView, lesson: lessonView, ort: ortView })[v]();
 }
 
 /* ───────── onboarding ───────── */
@@ -988,6 +1038,7 @@ function onboard() {
       const n = $("#fn").value.trim() || $("#fn").dataset.def;
       const f = await createFolder(n); if (!f) return;
       S.addFolder = f.id; S.onboarded = true; save(); syncProfile();
+      if (afterOnboard) { const v = afterOnboard; afterOnboard = null; return go(v === "lesson" ? "groups" : v); }
       go("add"); levelSheet();
     };
   }
@@ -1026,6 +1077,7 @@ function home() {
       <button class="btn" id="cta">${ic(cta[0], cta[0] === "play" ? "fill" : "")}${cta[1]}</button>
       <button class="link" id="addLink" style="margin-top:6px">${ic("plus")}${T("addNew")}</button>
     </section>
+    <button class="ex" id="grpCard" style="margin-top:14px"><span class="art g-crimson">${ic("cap")}</span><span class="grow"><b>${T("grpCard")}</b><span class="d">${T("grpCardSub")}</span></span><span class="chev">${ic("chevR")}</span></button>
     <section class="card" style="margin-top:14px">
       <div class="streak-head"><span class="tile-ic flame">${ic("flame", "fill")}</span>
         <div class="grow"><div class="t-strong">${T("streakN", st)}</div><div class="muted" style="font-size:14px">${savedToday ? T("streakSaved") : T("streakNot")}</div></div>
@@ -1052,6 +1104,7 @@ function home() {
     </section>`;
   $("#robot").onclick = () => { const m = $("#robot .mascot"); m.classList.add("hop"); haptic("light"); setTimeout(() => go("chat"), 380); };
   $("#lookBtn").onclick = () => mascotSheet(() => go("home"));
+  $("#grpCard").onclick = () => go("groups");
   $("#cta").onclick = cta[2];
   $("#addLink").onclick = () => go("add");
   app.querySelectorAll(".stats4 [data-f]").forEach(b => b.onclick = () => { S.libFilter = b.dataset.f; go("library"); });
@@ -1714,6 +1767,117 @@ function profile() {
   $("#reset").onclick = () => ask(T("resetQ"), T("yesClear"), () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); });
 }
 
+/* ───────── groups, book lessons, homework, ORT mock test ───────── */
+let lessonId = null, lessonHw = false, afterOnboard = null, grpCache = null;
+const backBar = to => `<button class="txt-btn" id="bk" style="display:flex;align-items:center;gap:6px;margin-bottom:8px">${ic("chevL") || "‹"} ${T("back")}</button>`;
+function bindBack(to) { const b = $("#bk"); if (b) b.onclick = () => go(to); }
+async function groupsView() {
+  app.innerHTML = `${backBar()}<h1 class="page-h">${T("grpTitle")}</h1><p class="page-sub">${T("grpSub")}</p><div id="gbody"><div class="card muted">…</div></div>`;
+  bindBack("home");
+  if (!API.on) { $("#gbody").innerHTML = `<div class="card">${T("offlineGrp")}</div>`; return; }
+  let d; try { d = await api("GET", "/groups"); } catch (e) { $("#gbody").innerHTML = `<div class="card">${T("noServer")}</div>`; return; }
+  grpCache = d;
+  const lvl = d.level || S.level;
+  const rows = d.groups.map(g => `<div class="card grp"><span class="lv ${g.level === "ORT" ? "ort" : ""}">${g.level === "ORT" ? "ОРТ" : g.level}</span>
+      <span class="grow"><b>${esc(g.level === "ORT" ? T("ortGroup") : g.title)}</b><br>${g.open ? `<span class="tag ok">${d.member.includes(g.level) ? "✓" : ""} ${g.level === "ORT" ? T("ortSub").split("·")[0] : T("grpLevel", g.level)}</span>` : `<span class="tag warn">${ic("lock")} ${T("forLevel", g.level)}</span>`}</span>
+      ${g.open && !d.member.includes(g.level) ? `<button class="btn sm" data-inv="${esc(g.invite)}" style="flex:none;width:auto;padding:10px 14px">${T("joinBtn")}</button>` : ""}</div>`).join("");
+  const levels = d.teacher ? ["A1", "A1S", "B1", "B2", "C2", "A2", "C1"] : [...new Set(d.member.filter(x => x !== "ORT").flatMap(x => x === "A1" ? ["A1", "A1S"] : [x]))];
+  app.querySelector("#gbody").innerHTML = `<div class="card" style="display:flex;align-items:center;gap:10px"><span class="grow"><b>${lvl ? T("grpLevel", lvl) : T("takeTest")}</b></span><button class="btn sec sm" id="lt" style="width:auto;flex:none;padding:9px 12px">${T("takeTest")}</button></div>
+    ${rows || `<div class="card muted">${T("noGroups")}</div>`}
+    <h2 style="margin:18px 0 8px">${T("lessonsT")}${d.teacher ? ` <span class="tag ok">${T("teacherAll")}</span>` : ""}</h2><div id="lessList">${levels.length ? "" : `<div class="card muted">${T("joinFirst")}</div>`}</div>
+    ${d.member.includes("ORT") || d.teacher ? `<button class="ex" id="ortBtn" style="margin-top:12px"><span class="art g-amber">${ic("award")}</span><span class="grow"><b>${T("ortTitle")}</b><span class="d">${T("ortSub")}</span></span><span class="chev">${ic("chevR")}</span></button>` : ""}`;
+  $("#lt").onclick = () => startIltl(() => { syncProfile(); setTimeout(() => go("groups"), 400); });
+  app.querySelectorAll("[data-inv]").forEach(b => b.onclick = () => { const u = b.dataset.inv; if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else openLink(u); });
+  if ($("#ortBtn")) $("#ortBtn").onclick = () => go("ort");
+  for (const lv of levels) {
+    let r; try { r = await api("GET", "/lessons/" + lv); } catch (e) { continue; }
+    if (!r.units || !r.units.length || view !== "groups") continue;
+    const box = document.createElement("div"); box.className = "card";
+    box.innerHTML = `<div class="card-head"><h2>${lv === "A1S" ? "A1 · Sounds & Speaking" : lv + " · Grammar Steps"}</h2><span class="cnt">· ${r.units.length}</span></div>` +
+      r.units.map(u => `<button class="task" data-les="${u.id}" style="width:100%"><span class="box" style="${u.hw ? "background:var(--green);border-color:var(--green)" : ""}">${u.hw ? ic("check") : u.n}</span><span class="t">${esc(u.title)}${u.hw ? ` <span class="muted">· ${u.hw[0]}/${u.hw[1]}</span>` : ""}</span></button>`).join("");
+    $("#lessList").appendChild(box);
+    box.querySelectorAll("[data-les]").forEach(b => b.onclick = () => { lessonId = b.dataset.les; lessonHw = false; go("lesson"); });
+  }
+}
+
+async function lessonView() {
+  app.innerHTML = `${backBar()}<div id="lbody"><div class="card muted">…</div></div>`;
+  bindBack("groups");
+  if (!API.on) { $("#lbody").innerHTML = `<div class="card">${T("offlineGrp")}</div>`; return; }
+  let d; try { d = await api("GET", "/lesson/" + encodeURIComponent(lessonId)); } catch (e) { $("#lbody").innerHTML = `<div class="card">${String(e.message) === "403" ? T("joinFirst") : T("notFound")}</div>`; return; }
+  const u = d.unit, prev = d.hw, A = (prev && prev.answers) || {};
+  const sec = (title, inner) => inner ? `<section class="card les-sec"><h3>${title}</h3>${inner}</section>` : "";
+  const vocab = (u.vocab || []).map(v => `<div class="vrow"><span><b lang="en">${esc(v.w)}</b> <span class="ipa">${esc(v.ipa)}</span><br><span class="muted" style="font-size:14px">${esc(v.ru)}</span></span><button class="say" data-say="${esc(v.w)}" aria-label="Listen">${ic("volume")}</button></div>`).join("");
+  const form = u.form && u.form.length ? `<table class="ftab">${u.form.map(r => `<tr>${r.map(c => `<td lang="en">${esc(c)}</td>`).join("")}</tr>`).join("")}</table>` : "";
+  const li = a => a && a.length ? `<ul style="margin:8px 0 0;padding-left:18px">${a.map(x => `<li style="margin:4px 0">${esc(x)}</li>`).join("")}</ul>` : "";
+  const plus = (u.plus || []).map(p => `<p style="margin:12px 0 0"><b>➕ ${esc(p.title)}</b></p>${li(p.points)}`).join("");
+  const rule = form + (u.remember && u.remember.length ? `<p style="margin:12px 0 0"><b>${T("rememberT")}</b></p>${li(u.remember)}` : "") + (u.mistakes && u.mistakes.length ? `<p style="margin:12px 0 0"><b>${T("mistakesT")}</b></p>${li(u.mistakes)}` : "") + plus;
+  const field = (k, open) => open ? `<textarea class="field" data-k="${k}" rows="2" placeholder="${esc(T("openAns"))}">${esc(A[k] || "")}</textarea>` : `<input class="field" data-k="${k}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(A[k] || "")}">`;
+  const tf = (u.tf || []).map((x, i) => `<div class="exi" data-box="tf${i}"><div class="q" lang="en">${i + 1}. ${esc(x.q)}</div><div class="tfb" data-tf="tf${i}"><button data-v="T" class="${A["tf" + i] === "T" ? "sel" : ""}">True</button><button data-v="F" class="${A["tf" + i] === "F" ? "sel" : ""}">False</button></div><div class="fix"></div></div>`).join("");
+  const reading = u.reading ? `<p style="margin:0 0 6px"><b lang="en">${esc(u.reading.title)}</b></p>${u.reading.text.map(p => `<p lang="en" style="margin:0 0 10px;line-height:1.55">${esc(p)}</p>`).join("")}${tf}` : "";
+  const exs = (u.exercises || []).map(e => `<p style="margin:12px 0 4px"><b>${esc(e.id)}. ${esc(e.title)}</b></p>` + e.items.map((it, i) => `<div class="exi" data-box="${e.id}${i}"><div class="q" lang="en">${i + 1}. ${esc(it.q)}</div>${field(e.id + i, it.open)}<div class="fix"></div></div>`).join("")).join("");
+  const fun = (u.fun || []).map((f, i) => `<div class="exi" data-box="fun${i}"><div class="q" lang="en">${i + 1}. ${esc(f.q)}</div>${field("fun" + i)}<div class="fix"></div></div>`).join("");
+  const sp = u.speaking || {};
+  const speak = (sp.topic ? `<p style="margin:0"><b lang="en">${esc(sp.topic)}</b></p>` : "") + li(sp.text) + (u.speaking_part3 && u.speaking_part3.length ? `<p style="margin:10px 0 0"><b>Part 3</b></p>${li(u.speaking_part3)}` : "") +
+    (u.ideas && u.ideas.length ? `<p class="muted" style="margin:10px 0 0;font-size:14px">${u.ideas.map(esc).join(" · ")}</p>` : "") +
+    (u.model && u.model.length ? `<details class="model" style="margin-top:10px"><summary>${T("modelT")}</summary>${u.model.map(p => `<p lang="en" style="line-height:1.55">${esc(p)}</p>`).join("")}</details>` : "") + `<p class="note">🎙 ${T("speakHint")}</p>`;
+  const extra = u.sound ? `<p>${u.sound.map(esc).join("<br>")}</p>` : u.raw ? `<p style="white-space:pre-wrap;line-height:1.5">${u.raw.map(esc).join("\n")}</p>` : "";
+  const graded = (u.exercises || []).length || (u.tf || []).length || (u.fun || []).length;
+  app.querySelector("#lbody").innerHTML = `<div class="step">${esc(u.level === "A1S" ? "A1 · Sounds & Speaking" : u.level)} · Unit ${u.n}</div><h1 class="page-h" lang="en">${esc(u.title)}</h1>${u.sub ? `<p class="page-sub">${esc(u.sub)}</p>` : ""}
+    ${prev ? `<div class="card"><span class="tag ok">${T("hwPrev", prev.score, prev.total)}</span></div>` : ""}
+    ${sec("🔤", extra)}${sec("📚 " + T("vocabT"), vocab)}${sec("📐 " + T("ruleT"), rule)}${sec("📖 " + T("readingT"), reading)}
+    <div id="hwStart"></div>${sec("📝 " + T("exT"), exs)}${sec("🧩 " + T("funT"), fun)}${sec("🗣 " + T("speakT"), speak)}
+    ${sec("✍️ " + T("writeT"), `<p style="margin:0 0 8px">${esc(u.writing || "")}</p><textarea class="field" id="wr" rows="6" placeholder="${esc(T("writeHere"))}">${esc(A.writing || "")}</textarea>`)}
+    <div id="hwRes"></div>${graded ? `<button class="btn" id="sub" style="margin-top:14px">${ic("check")}${T("submitHw")}</button>` : ""}`;
+  app.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say));
+  app.querySelectorAll("[data-tf]").forEach(box => box.querySelectorAll("button").forEach(b => b.onclick = () => { box.querySelectorAll("button").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); tap(); }));
+  if (lessonHw && $("#hwStart")) setTimeout(() => $("#hwStart").scrollIntoView({ behavior: "smooth" }), 150);
+  const sub = $("#sub");
+  if (sub) sub.onclick = async () => {
+    const answers = {};
+    app.querySelectorAll("[data-k]").forEach(el => { if (el.value.trim()) answers[el.dataset.k] = el.value.trim(); });
+    app.querySelectorAll("[data-tf]").forEach(box => { const s = box.querySelector("button.sel"); if (s) answers[box.dataset.tf] = s.dataset.v; });
+    sub.disabled = true;
+    let r; try { r = await api("POST", "/hw/" + encodeURIComponent(u.id), { answers, writing: ($("#wr") || {}).value || "" }); } catch (e) { sub.disabled = false; return toast(T("noServer")); }
+    sub.disabled = false;
+    for (const [k, v] of Object.entries(r.result)) {
+      const box = app.querySelector(`[data-box="${k}"]`); if (!box || v.open) continue;
+      const tfb = box.querySelector(".tfb");
+      (tfb || box).classList.toggle("good", v.ok); (tfb || box).classList.toggle("bad", !v.ok);
+      box.querySelector(".fix").textContent = v.ok ? "" : "✓ " + (v.a === "T" ? "True" : v.a === "F" ? "False" : v.a);
+    }
+    $("#hwRes").innerHTML = `<div class="card" style="margin-top:14px"><div class="score-big">${r.score} / ${r.total}</div><p style="text-align:center;margin:0">${T("hwSent")}</p></div>`;
+    haptic(r.score / Math.max(1, r.total) >= .7 ? "success" : "warning"); addXP(Math.min(50, 5 + r.score)); S.xp -= Math.min(50, 5 + r.score); save();
+    $("#hwRes").scrollIntoView({ behavior: "smooth" });
+  };
+}
+
+let ortSt = null;
+async function ortView() {
+  if (!API.on) { app.innerHTML = `${backBar()}<div class="card">${T("offlineGrp")}</div>`; return bindBack("groups"); }
+  if (!ortSt) {
+    app.innerHTML = `${backBar()}<h1 class="page-h">${T("ortTitle")}</h1><p class="page-sub">${T("ortSub")}</p><button class="btn" id="go1">${T("ortStart")}</button>`;
+    bindBack("groups");
+    $("#go1").onclick = async () => { let d; try { d = await api("GET", "/ort"); } catch (e) { return toast(T("noServer")); } ortSt = { qs: d.questions, ans: {}, end: Date.now() + d.minutes * 60000, res: null }; ortView(); };
+    return;
+  }
+  const st = ortSt, res = st.res && Object.fromEntries(st.res.result.map(r => [r.i, r]));
+  app.innerHTML = `${backBar()}${res ? `<div class="card"><div class="score-big">${st.res.score} / ${st.res.total}</div></div>` : `<div class="timer glass" id="tmr"></div>`}
+    ${st.qs.map((q, n) => `<div class="card ortq"><b>${n + 1}.</b> <span lang="en">${esc(q.q)}</span><div class="opts">${q.options.map((o, k) => {
+      const cls = res ? (k === res[q.i]?.a ? "right" : st.ans[q.i] === k ? "wrong" : "") : st.ans[q.i] === k ? "sel" : "";
+      return `<button data-q="${q.i}" data-o="${k}" class="${cls}" lang="en">${"ABCD"[k]}) ${esc(o)}</button>`; }).join("")}</div>${res && res[q.i] && !res[q.i].ok ? `<p class="note">💡 ${esc(res[q.i].why)}</p>` : ""}</div>`).join("")}
+    ${res ? `<button class="btn" id="again">${T("ortStart")}</button>` : `<button class="btn" id="fin">${T("ortFinish")}</button>`}`;
+  bindBack("groups");
+  const finish = async () => { clearInterval(ortView.t); let r; try { r = await api("POST", "/ort", { answers: Object.fromEntries(st.qs.map(q => [q.i, st.ans[q.i] ?? -1])) }); } catch (e) { return toast(T("noServer")); } st.res = r; ortView(); window.scrollTo(0, 0); };
+  if (!res) {
+    app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { st.ans[b.dataset.q] = +b.dataset.o; b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b)); tap(); });
+    $("#fin").onclick = finish;
+    clearInterval(ortView.t);
+    const tick = () => { const left = Math.max(0, st.end - Date.now()), m = Math.floor(left / 60000), sx = Math.floor(left / 1000) % 60; const el = $("#tmr"); if (!el) return clearInterval(ortView.t); el.textContent = `⏱ ${m}:${String(sx).padStart(2, "0")}`; if (!left) finish(); };
+    tick(); ortView.t = setInterval(tick, 1000);
+  } else $("#again").onclick = () => { ortSt = null; ortView(); };
+}
+
 (async () => {
   if (tg && tg.initData) {
     try { const d = await api("GET", "/state"); API.on = true; Object.assign(S, d); if (!LANGS[S.lang]) S.lang = null; if (!S.level) S.onboarded = false; }
@@ -1721,7 +1885,12 @@ function profile() {
   }
   if (!S.lang && S.onboarded) S.lang = guessLang() || "en";
   ob.step = S.lang ? 0 : -1;
-  save(); go(params.get("tab") && TABS.some(t => t[0] === params.get("tab")) ? params.get("tab") : "home");
+  save();
+  const op = params.get("open");
+  if (S.onboarded && op === "lesson" && params.get("id")) { lessonId = params.get("id"); lessonHw = !!params.get("hw"); return go("lesson"); }
+  if (S.onboarded && (op === "groups" || op === "ort")) return go(op);
+  if (op === "groups" || op === "ort" || op === "lesson") afterOnboard = op;
+  go(params.get("tab") && TABS.some(t => t[0] === params.get("tab")) ? params.get("tab") : "home");
 })();
 }
 </script>

@@ -1,0 +1,444 @@
+{
+ "questions": [
+  {
+   "q": "She ___ to school every day.",
+   "options": [
+    "go",
+    "goes",
+    "going",
+    "gone"
+   ],
+   "a": 1,
+   "why": "He/she/it + глагол с -s в Present Simple."
+  },
+  {
+   "q": "I ___ TV when the phone rang.",
+   "options": [
+    "watched",
+    "was watching",
+    "am watching",
+    "have watched"
+   ],
+   "a": 1,
+   "why": "Past Continuous — длительное действие, прерванное другим."
+  },
+  {
+   "q": "They have lived here ___ 2015.",
+   "options": [
+    "for",
+    "since",
+    "from",
+    "during"
+   ],
+   "a": 1,
+   "why": "since + точка во времени, for + период."
+  },
+  {
+   "q": "If it rains tomorrow, we ___ at home.",
+   "options": [
+    "stay",
+    "will stay",
+    "would stay",
+    "stayed"
+   ],
+   "a": 1,
+   "why": "First Conditional: if + Present, will + глагол."
+  },
+  {
+   "q": "This is the ___ film I have ever seen.",
+   "options": [
+    "good",
+    "better",
+    "best",
+    "most good"
+   ],
+   "a": 2,
+   "why": "Превосходная степень от good — the best."
+  },
+  {
+   "q": "He asked me where I ___.",
+   "options": [
+    "live",
+    "lived",
+    "do live",
+    "am living"
+   ],
+   "a": 1,
+   "why": "Косвенная речь: сдвиг времени и прямой порядок слов."
+  },
+  {
+   "q": "The letter ___ yesterday.",
+   "options": [
+    "was sent",
+    "sent",
+    "has sent",
+    "is sending"
+   ],
+   "a": 0,
+   "why": "Пассив в Past Simple: was/were + V3."
+  },
+  {
+   "q": "I'm looking forward to ___ you.",
+   "options": [
+    "see",
+    "seeing",
+    "saw",
+    "seen"
+   ],
+   "a": 1,
+   "why": "look forward to + -ing."
+  },
+  {
+   "q": "You ___ smoke here. It's forbidden.",
+   "options": [
+    "mustn't",
+    "don't have to",
+    "needn't",
+    "shouldn't to"
+   ],
+   "a": 0,
+   "why": "mustn't — запрет; don't have to — нет необходимости."
+  },
+  {
+   "q": "There isn't ___ milk in the fridge.",
+   "options": [
+    "some",
+    "any",
+    "many",
+    "a"
+   ],
+   "a": 1,
+   "why": "any — в отрицаниях и вопросах."
+  },
+  {
+   "q": "By the time we arrived, the train ___.",
+   "options": [
+    "left",
+    "has left",
+    "had left",
+    "leaves"
+   ],
+   "a": 2,
+   "why": "Past Perfect — действие раньше другого в прошлом."
+  },
+  {
+   "q": "Choose the synonym of 'huge'.",
+   "options": [
+    "tiny",
+    "enormous",
+    "narrow",
+    "quiet"
+   ],
+   "a": 1,
+   "why": "huge = enormous (огромный)."
+  },
+  {
+   "q": "Choose the antonym of 'ancient'.",
+   "options": [
+    "old",
+    "modern",
+    "famous",
+    "empty"
+   ],
+   "a": 1,
+   "why": "ancient (древний) ↔ modern (современный)."
+  },
+  {
+   "q": "I wish I ___ more free time.",
+   "options": [
+    "have",
+    "had",
+    "will have",
+    "am having"
+   ],
+   "a": 1,
+   "why": "I wish + Past Simple — сожаление о настоящем."
+  },
+  {
+   "q": "He is used to ___ early.",
+   "options": [
+    "get up",
+    "getting up",
+    "got up",
+    "gets up"
+   ],
+   "a": 1,
+   "why": "be used to + -ing — привык."
+  },
+  {
+   "q": "Neither Tom nor his friends ___ at the party.",
+   "options": [
+    "was",
+    "were",
+    "is",
+    "has been"
+   ],
+   "a": 1,
+   "why": "neither…nor: глагол согласуется с ближайшим подлежащим (friends)."
+  },
+  {
+   "q": "She made me ___ the dishes.",
+   "options": [
+    "wash",
+    "to wash",
+    "washing",
+    "washed"
+   ],
+   "a": 0,
+   "why": "make somebody do — без to."
+  },
+  {
+   "q": "The book ___ I bought is interesting.",
+   "options": [
+    "who",
+    "which",
+    "whose",
+    "where"
+   ],
+   "a": 1,
+   "why": "which — для предметов."
+  },
+  {
+   "q": "___ you mind opening the window?",
+   "options": [
+    "Do",
+    "Would",
+    "Are",
+    "Will"
+   ],
+   "a": 1,
+   "why": "Would you mind + -ing? — вежливая просьба."
+  },
+  {
+   "q": "Choose the correct word: 'The weather was ___ cold that we stayed inside.'",
+   "options": [
+    "such",
+    "so",
+    "too",
+    "very"
+   ],
+   "a": 1,
+   "why": "so + прилагательное + that."
+  },
+  {
+   "q": "I haven't seen him ___.",
+   "options": [
+    "yet",
+    "already",
+    "ago",
+    "still"
+   ],
+   "a": 0,
+   "why": "yet — в отрицаниях в Present Perfect."
+  },
+  {
+   "q": "If I ___ you, I would study harder.",
+   "options": [
+    "am",
+    "was",
+    "were",
+    "be"
+   ],
+   "a": 2,
+   "why": "Second Conditional: if I were you."
+  },
+  {
+   "q": "Choose the word that does NOT belong: apple, banana, carrot, pear.",
+   "options": [
+    "apple",
+    "banana",
+    "carrot",
+    "pear"
+   ],
+   "a": 2,
+   "why": "carrot — овощ, остальные — фрукты."
+  },
+  {
+   "q": "He speaks English very ___.",
+   "options": [
+    "good",
+    "well",
+    "better",
+    "best"
+   ],
+   "a": 1,
+   "why": "Наречие от good — well."
+  },
+  {
+   "q": "They ___ football when it started to rain.",
+   "options": [
+    "played",
+    "were playing",
+    "play",
+    "have played"
+   ],
+   "a": 1,
+   "why": "Past Continuous + Past Simple."
+  },
+  {
+   "q": "It's high time you ___ to bed.",
+   "options": [
+    "go",
+    "went",
+    "gone",
+    "going"
+   ],
+   "a": 1,
+   "why": "It's high time + Past Simple."
+  },
+  {
+   "q": "Choose the correct preposition: 'She is good ___ maths.'",
+   "options": [
+    "in",
+    "at",
+    "on",
+    "for"
+   ],
+   "a": 1,
+   "why": "good at — хорошо разбираться в чём-то."
+  },
+  {
+   "q": "Choose the correct form: 'Two ___ are playing in the garden.'",
+   "options": [
+    "childs",
+    "children",
+    "childrens",
+    "child"
+   ],
+   "a": 1,
+   "why": "child → children (исключение)."
+  },
+  {
+   "q": "Choose the meaning of 'to give up'.",
+   "options": [
+    "to stop trying",
+    "to give a present",
+    "to go up",
+    "to wake up"
+   ],
+   "a": 0,
+   "why": "give up — сдаться, бросить."
+  },
+  {
+   "q": "Choose the meaning of 'to look after'.",
+   "options": [
+    "to search",
+    "to take care of",
+    "to look behind",
+    "to admire"
+   ],
+   "a": 1,
+   "why": "look after — заботиться."
+  },
+  {
+   "q": "Not only ___ late, but he also forgot his books.",
+   "options": [
+    "he came",
+    "did he come",
+    "he did come",
+    "came he"
+   ],
+   "a": 1,
+   "why": "Инверсия после Not only в начале предложения."
+  },
+  {
+   "q": "The more you practise, the ___ you become.",
+   "options": [
+    "good",
+    "better",
+    "best",
+    "more good"
+   ],
+   "a": 1,
+   "why": "the more…, the better…"
+  },
+  {
+   "q": "She suggested ___ to the museum.",
+   "options": [
+    "to go",
+    "going",
+    "go",
+    "went"
+   ],
+   "a": 1,
+   "why": "suggest + -ing."
+  },
+  {
+   "q": "I'd rather you ___ here.",
+   "options": [
+    "stay",
+    "stayed",
+    "staying",
+    "to stay"
+   ],
+   "a": 1,
+   "why": "I'd rather + somebody + Past Simple."
+  },
+  {
+   "q": "Read: 'Aibek missed the bus, so he took a taxi.' Why did Aibek take a taxi?",
+   "options": [
+    "He liked taxis",
+    "He missed the bus",
+    "The bus was full",
+    "He was rich"
+   ],
+   "a": 1,
+   "why": "so — указывает на следствие: missed the bus → took a taxi."
+  },
+  {
+   "q": "Read: 'Most students prefer online dictionaries because they are fast and free.' What is the main reason?",
+   "options": [
+    "They are colourful",
+    "They are fast and free",
+    "Teachers require them",
+    "They are printed"
+   ],
+   "a": 1,
+   "why": "Причина названа после because."
+  },
+  {
+   "q": "Choose the correct spelling.",
+   "options": [
+    "recieve",
+    "receive",
+    "receeve",
+    "resieve"
+   ],
+   "a": 1,
+   "why": "i before e, except after c: receive."
+  },
+  {
+   "q": "Choose the correct question: '___ does this bag belong to?'",
+   "options": [
+    "Who",
+    "Whom",
+    "Whose",
+    "Which"
+   ],
+   "a": 0,
+   "why": "Who … belong to? (разговорный вариант)."
+  },
+  {
+   "q": "A person who designs buildings is an ___.",
+   "options": [
+    "engineer",
+    "architect",
+    "artist",
+    "builder"
+   ],
+   "a": 1,
+   "why": "architect — архитектор."
+  },
+  {
+   "q": "We ___ each other since childhood.",
+   "options": [
+    "know",
+    "knew",
+    "have known",
+    "are knowing"
+   ],
+   "a": 2,
+   "why": "know — глагол состояния: Present Perfect, не Continuous."
+  }
+ ]
+}

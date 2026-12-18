@@ -6,3 +6,6 @@ env.example.txt
 .dev.vars
 .wrangler/
 node_modules/
+
+# Book content is private: never publish it
+lessons/*.json
