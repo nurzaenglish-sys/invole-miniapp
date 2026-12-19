@@ -1,7 +1,7 @@
 # Уроки из книг (закрытые материалы)
 
 `lessons.json` собирается из книг Н. А. Турганалиевой (Grammar Steps A1–C2, Sounds & Speaking A1,
-Grammar Steps 4 · ORT Tests B2, Verb Power 500). Книги защищены авторским правом, поэтому файл **не хранится
+Grammar Steps 4 · ORT Tests B2, Verb Power 500, Verb Power Workbook). Книги защищены авторским правом, поэтому файл **не хранится
 в репозитории** (`lessons/*.json` в `.gitignore`) и не попадает на GitHub Pages.
 
 Как загрузить уроки в бота (Cloudflare-версия):
@@ -16,5 +16,7 @@ python3 tools/parse_books.py units.json A1.txt:A1 Sounds.txt:A1S A2.txt:A2 B1.tx
 python3 tools/pdf_columns.py ORT_Tests_B2.pdf ort_x.txt 300 && pdftotext -layout ORT_Tests_B2.pdf ort_layout.txt
 python3 tools/parse_ort.py ort_x.txt ort.json ort_layout.txt
 python3 tools/parse_verbs.py Verb_Power_500.pdf verbs.json
-python3 tools/build_lessons.py units.json ort.json verbs.json lessons/lessons.json
+pdftotext -layout Verb_Power_Workbook.pdf wb.txt && python3 tools/pdf_columns.py Verb_Power_Workbook.pdf wb_cols.txt 300
+python3 tools/parse_workbook.py wb.txt wb_cols.txt workbook.json
+python3 tools/build_lessons.py units.json ort.json verbs.json lessons/lessons.json workbook.json
 ```

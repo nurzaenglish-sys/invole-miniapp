@@ -18,7 +18,7 @@ export const CLASS_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS lessons (id TEXT PRIMARY KEY, level TEXT, n INTEGER, book TEXT, title TEXT, data TEXT)`,
   `CREATE TABLE IF NOT EXISTS groups (chat_id INTEGER PRIMARY KEY, level TEXT, title TEXT, topics TEXT DEFAULT '{}', invite TEXT,
     teacher_id INTEGER, unit INTEGER DEFAULT 1, part INTEGER DEFAULT 0, days TEXT DEFAULT '1,2,3,4,5,6', time TEXT DEFAULT '18:00',
-    paused INTEGER DEFAULT 0, last_day TEXT, ort_pos INTEGER DEFAULT 0, verb_pos INTEGER DEFAULT 0)`,
+    paused INTEGER DEFAULT 0, last_day TEXT, ort_pos INTEGER DEFAULT 0, verb_pos INTEGER DEFAULT 0, wb_pos INTEGER DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS hw (user_id INTEGER, unit_id TEXT, score INTEGER, total INTEGER, answers TEXT, ts INTEGER, PRIMARY KEY (user_id, unit_id))`,
   `CREATE TABLE IF NOT EXISTS polls (poll_id TEXT PRIMARY KEY, chat_id INTEGER, unit_id TEXT, correct INTEGER)`,
   `CREATE TABLE IF NOT EXISTS poll_votes (poll_id TEXT, user_id INTEGER, ok INTEGER, PRIMARY KEY (poll_id, user_id))`,
@@ -26,6 +26,7 @@ export const CLASS_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS ort_results (user_id INTEGER, score INTEGER, total INTEGER, ts INTEGER)`,
   `CREATE TABLE IF NOT EXISTS ort_q (i INTEGER PRIMARY KEY, data TEXT)`,
   `CREATE TABLE IF NOT EXISTS verbs (n INTEGER PRIMARY KEY, level TEXT, data TEXT)`,
+  `CREATE TABLE IF NOT EXISTS workbook (n INTEGER PRIMARY KEY, data TEXT)`,
 ];
 
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -102,7 +103,9 @@ export async function importLessons(D, data) {
   }
   const verbs = Array.isArray(data?.verbs) ? data.verbs.filter(v => v && v.verb && Number.isInteger(v.n)) : [];
   for (let i = 0; i < verbs.length; i += 50) await D.batch(verbs.slice(i, i + 50).map(v => D.prepare("INSERT OR REPLACE INTO verbs (n, level, data) VALUES (?, ?, ?)").bind(v.n, v.level || "", JSON.stringify(v))));
-  return { units: ok.length, ort: ort.length, verbs: verbs.length };
+  const wb = Array.isArray(data?.workbook) ? data.workbook.filter(w => w && Number.isInteger(w.n) && (w.wf || w.mc)) : [];
+  if (wb.length) await D.batch(wb.map(w => D.prepare("INSERT OR REPLACE INTO workbook (n, data) VALUES (?, ?)").bind(w.n, JSON.stringify(w))));
+  return { units: ok.length, ort: ort.length, verbs: verbs.length, workbook: wb.length };
 }
 // ORT bank: the book's tests once imported, otherwise the small built-in set in ort.json
 async function ortCount(D) { return (await D.prepare("SELECT COUNT(*) n FROM ort_q").first()).n; }
@@ -219,13 +222,15 @@ async function postOrt(env, tg, D, g, link) {
     await poll(env, tg, D, g, "ort", `ORT-${idx}`, q.q, q.options, q.a, q.why); used++;
   }
   await verbOfDay(env, tg, D, g, "olymp");
-  // olympiad challenge: an advanced item from the books (B2/C2) with the key under a spoiler
+  // olympiad: Verb Power Workbook word formation (if imported), else an advanced item from the books
+  if (!(await workbookTask(env, tg, D, g))) {
   const rows = (await D.prepare("SELECT data FROM lessons WHERE level IN ('B2','C1','C2') ORDER BY level, n").all()).results;
   const items = [];
   for (const r of rows) { const u = JSON.parse(r.data); for (const e of u.exercises || []) for (const it of e.items) if (it.a) items.push({ u, e, it }); }
   if (items.length) {
     const c = items[(pos * 7) % items.length];
     await send(env, tg, g, "olymp", `<b>🏆 Олимпиадная задача дня</b> (${esc(c.u.level)})\n<i>${esc(c.e.title)}</i>\n\n${esc(c.it.q)}\n\nОтвет: <tg-spoiler>${esc(c.it.a)}</tg-spoiler>`);
+  }
   }
   const { wd } = localNow(env);
   if (wd === 6) await send(env, tg, g, "mock", "<b>⏱ Пробный тест недели</b>\n20 вопросов, 30 минут. Результат и разбор ошибок — сразу после теста.",
@@ -248,6 +253,26 @@ export async function gradeOrt(D, answers) {
     res.push({ i: Number(k), ok: Number(v) === q.a, a: q.a, why: q.why || "" });
   }
   return res;
+}
+
+// ───────── Verb Power Workbook: olympiad word formation ─────────
+// step s: unit = s/2; even step = word-formation text (answers under spoilers), odd step = A–D quiz polls on the same unit
+export async function workbookTask(env, tg, D, g) {
+  const list = (await D.prepare("SELECT n FROM workbook ORDER BY n").all()).results;
+  if (!list.length) return false;
+  const s = g.wb_pos || 0, n = list[Math.floor(s / 2) % list.length].n;
+  const w = JSON.parse((await D.prepare("SELECT data FROM workbook WHERE n=?").bind(n).first()).data);
+  const head = `<b>🏆 Олимпиада · Word Formation</b>\nVerb Power Workbook · Unit ${w.n} (${esc(w.title)})`;
+  if (s % 2 === 0 && w.wf) {
+    const key = (w.wf.key || []).map((k, i) => `${i + 1}) <tg-spoiler><b>${esc(k.a)}</b> — ${esc(k.why)}</tg-spoiler>`).join("\n");
+    await send(env, tg, g, "olymp", `${head}\n\n<i>${esc(w.wf.instr)}</i>\n\n<b>${esc(w.wf.title)}</b>\n${esc(w.wf.text)}\n\nНапишите ответы в чат, потом проверьте себя 👇\n${key}`);
+  } else if (w.mc) {
+    await send(env, tg, g, "olymp", `${head}\n\n<i>Choose the correct form A, B, C or D — ответьте в опросах 👇</i>\n\n<b>${esc(w.mc.title)}</b>\n${esc(w.mc.text)}`);
+    for (const [i, q] of w.mc.qs.entries()) if (q && q.options.every(o => o.length <= 100))
+      await poll(env, tg, D, g, "olymp", `WB-${w.n}-${i + 1}`, `${w.mc.title} · gap ${i + 1}`, q.options, q.a, q.why);
+  }
+  await D.prepare("UPDATE groups SET wb_pos=? WHERE chat_id=?").bind(s + 1, g.chat_id).run();
+  return true;
 }
 
 // ───────── Verb Power: verb of the day ─────────
@@ -427,7 +452,7 @@ export async function onTeacherDM(env, tg, D, m, origin) {
     let data; try { data = await (await fetch(`${base}/file/bot${env.BOT_TOKEN}/${f.result.file_path}`)).json(); } catch { data = null; }
     const n = data ? await importLessons(D, data) : { units: 0 };
     const by = (await D.prepare("SELECT level, COUNT(*) n FROM lessons GROUP BY level ORDER BY level").all()).results.map(r => `${r.level}: ${r.n}`).join(", ");
-    return tg(env, "sendMessage", { chat_id: uid, text: n.units || n.ort || n.verbs ? `✅ Загружено: уроков ${n.units}, вопросов ОРТ ${n.ort}, глаголов ${n.verbs}.\nУроки в базе: ${by}` : "Файл не похож на lessons.json." });
+    return tg(env, "sendMessage", { chat_id: uid, text: n.units || n.ort || n.verbs || n.workbook ? `✅ Загружено: уроков ${n.units}, вопросов ОРТ ${n.ort}, глаголов ${n.verbs}, юнитов Workbook ${n.workbook || 0}.\nУроки в базе: ${by}` : "Файл не похож на lessons.json." });
   }
   const ch = text.match(/^\/channel\s+(@\w+|-?\d+)/);
   if (ch && (await isAdmin(env, D, uid))) {
