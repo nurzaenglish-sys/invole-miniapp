@@ -1326,12 +1326,17 @@ function ttsSpeak(t, rate) {
     setTimeout(() => { try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) {} }, 60);
   } catch (e) {}
 }
+const sayUrl = t => "say?v=2&t=" + encodeURIComponent(String(t).trim().slice(0, 80));
+// warm the server voice for a lesson's words, one by one, so the 🔊 buttons play at once
+async function prefetchSay(words) {
+  for (const w of words) { if (!w || hasAudio(w)) continue; try { await fetch(sayUrl(w)); } catch (e) { return; } }
+}
 function speak(t, rate = .9) {
   t = String(t || "").trim(); if (!t) return;
   try {
     if (!_au) _au = new Audio();
     _au.pause();
-    _au.src = hasAudio(t) ? "audio/" + slugOf(t) + ".mp3" : "say?v=2&t=" + encodeURIComponent(t.slice(0, 80));
+    _au.src = hasAudio(t) ? "audio/" + slugOf(t) + ".mp3" : sayUrl(t);
     _au.playbackRate = rate < .8 ? .7 : 1;
     try { _au.preservesPitch = true; } catch (e) {}
     _au.onerror = () => ttsSpeak(t, rate);
@@ -1828,6 +1833,7 @@ async function lessonView() {
     ${sec("✍️ " + T("writeT"), `<p style="margin:0 0 8px">${esc(u.writing || "")}</p><textarea class="field" id="wr" rows="6" placeholder="${esc(T("writeHere"))}">${esc(A.writing || "")}</textarea>`)}
     <div id="hwRes"></div>${graded ? `<button class="btn" id="sub" style="margin-top:14px">${ic("check")}${T("submitHw")}</button>` : ""}`;
   app.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say));
+  prefetchSay((u.vocab || []).map(v => v.w));
   app.querySelectorAll("[data-tf]").forEach(box => box.querySelectorAll("button").forEach(b => b.onclick = () => { box.querySelectorAll("button").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); tap(); }));
   if (lessonHw && $("#hwStart")) setTimeout(() => $("#hwStart").scrollIntoView({ behavior: "smooth" }), 150);
   const sub = $("#sub");
