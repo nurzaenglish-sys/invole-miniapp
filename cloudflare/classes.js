@@ -11,6 +11,8 @@ const TOPICS = {
   ORT: [["news", "📢 Объявления и расписание", 0x6fb9f0], ["ort", "🎯 ОРТ — английский", 0xffd67e], ["olymp", "🏆 Олимпиада", 0xcb86db],
     ["mock", "⏱ Пробные тесты", 0x8eee98], ["review", "🔍 Разбор ошибок", 0xff93b2], ["chat", "💬 Общий чат", 0x6fb9f0]],
 };
+// topics where only the teacher and the bot post (students still vote in polls)
+const READONLY = { level: ["lessons", "homework", "reading", "listening"], ORT: ["news", "ort", "mock"] };
 // one unit = 6 posts on 6 lesson days
 const PARTS = ["lessons", "homework", "reading", "listening", "speaking", "writing"];
 
@@ -374,13 +376,14 @@ export async function onGroupMessage(env, tg, D, m, origin) {
         const r = await tg(env, "createForumTopic", { chat_id: chatId, name, icon_color: color });
         if (r?.result?.message_thread_id) topics[k] = r.result.message_thread_id;
       }
+      for (const k of READONLY[level === "ORT" ? "ORT" : "level"]) if (topics[k]) await tg(env, "closeForumTopic", { chat_id: chatId, message_thread_id: topics[k] });
     }
     const inv = await tg(env, "createChatInviteLink", { chat_id: chatId, name: `Invole ${level}`, creates_join_request: true });
     await D.prepare(`INSERT INTO groups (chat_id, level, title, topics, invite, teacher_id) VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT(chat_id) DO UPDATE SET level=excluded.level, title=excluded.title, topics=excluded.topics, invite=COALESCE(excluded.invite, groups.invite), teacher_id=excluded.teacher_id`)
       .bind(chatId, level, m.chat.title || level, JSON.stringify(topics), inv?.result?.invite_link || null, uid).run();
     const n = level === "ORT" ? await ortSize(D) : (await levelUnits(D, level)).length;
-    return reply(`✅ Группа назначена: <b>${level}</b>\n${chat?.result?.is_forum ? `Темы созданы: ${Object.keys(topics).length}.` : "⚠️ Темы выключены — включите «Темы» в настройках группы и повторите /setgroup, чтобы разделить навыки."}\n` +
+    return reply(`✅ Группа назначена: <b>${level}</b>\n${chat?.result?.is_forum ? `Темы созданы: ${Object.keys(topics).length}. Темы с материалами закрыты для учеников: пишут только учитель и бот.` : "⚠️ Темы выключены — включите «Темы» в настройках группы и повторите /setgroup, чтобы разделить навыки."}\n` +
       (level === "ORT" ? `Вопросов ОРТ: ${n}. Каждый день — 3 вопроса, задача олимпиады; по субботам — пробный тест.` : n ? `Уроков в базе: ${n}. Публикации: пн–сб в 18:00 (одна часть урока в день).` : "⚠️ Уроков для этого уровня пока нет — отправьте боту файл lessons.json.") +
       `\nСсылка для вступления (с проверкой уровня): ${inv?.result?.invite_link || "—"}\n\n/help — все команды`);
   }
