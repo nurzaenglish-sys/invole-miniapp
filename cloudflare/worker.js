@@ -333,23 +333,35 @@ async function audioOf(r) {
   if (r.result) return audioOf(r.result);
   return null;
 }
-// single words: a real recording from the free dictionary API (Wiktionary audio, British first)
+// single words: a real recording by a native speaker from Wiktionary / Wikimedia Commons (British first)
+const WIKI_UA = { "User-Agent": "InvoleBot/1.0 (https://github.com/nurzaenglish-sys/invole-miniapp)" };
 async function dictBytes(word, log) {
   try {
-    const r = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word), { headers: { "User-Agent": "InvoleBot/1.0" } });
-    if (!r.ok) { log.push(`dictionary: HTTP ${r.status}`); return null; }
-    const urls = [...new Set((await r.json()).flatMap(e => (e.phonetics || []).map(p => p.audio)).filter(Boolean))];
-    const rank = u => /-uk\.mp3$/.test(u) ? 0 : /-us\.mp3$/.test(u) ? 1 : /-au\.mp3$/.test(u) ? 2 : 3;
-    urls.sort((a, b) => rank(a) - rank(b));
-    for (const u of urls.slice(0, 3)) {
-      const a = await fetch(u.startsWith("//") ? "https:" + u : u, { headers: { "User-Agent": "InvoleBot/1.0" } });
-      if (!a.ok) { log.push(`dictionary audio: HTTP ${a.status} ${u}`); continue; }
-      const bytes = new Uint8Array(await a.arrayBuffer()), type = audioType(bytes);
-      if (type) { log.push(`dictionary: OK ${u}`); return { bytes, type, model: "dictionary" }; }
-      log.push(`dictionary audio: not audio ${u}`);
+    const q = "https://en.wiktionary.org/w/api.php?action=query&format=json&prop=images&imlimit=100&redirects=1&titles=" + encodeURIComponent(word);
+    const r = await fetch(q, { headers: WIKI_UA });
+    if (!r.ok) { log.push(`wiktionary: HTTP ${r.status}`); return null; }
+    const pages = Object.values((await r.json())?.query?.pages || {});
+    const w = word.replace(/[-' ]/g, "").toLowerCase();
+    const rank = f => /^File:En-(uk|gb)-/i.test(f) ? 0 : /^File:En-us-/i.test(f) ? 1 : /^File:En-(au|ca|nz)-/i.test(f) ? 2 : /^File:LL-Q1860/i.test(f) ? 3 : 9;
+    const files = pages.flatMap(p => (p.images || []).map(i => i.title))
+      .filter(f => /\.(ogg|oga|wav|mp3|flac|opus)$/i.test(f) && rank(f) < 9 && f.toLowerCase().replace(/[-' _]/g, "").includes(w))
+      .sort((a, b) => rank(a) - rank(b));
+    if (!files.length) { log.push("wiktionary: no recording"); return null; }
+    for (const f of files.slice(0, 3)) {
+      const ii = await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&titles=" + encodeURIComponent(f), { headers: WIKI_UA });
+      const url = Object.values((await ii.json())?.query?.pages || {})[0]?.imageinfo?.[0]?.url;
+      if (!url) { log.push(`commons: no url ${f}`); continue; }
+      const name = url.split("/").pop();
+      const tries = [url.replace("/wikipedia/commons/", "/wikipedia/commons/transcoded/") + "/" + name + ".mp3", url];
+      for (const u of tries) {
+        const a = await fetch(u, { headers: WIKI_UA });
+        if (!a.ok) { log.push(`audio HTTP ${a.status} ${u}`); continue; }
+        const bytes = new Uint8Array(await a.arrayBuffer()), type = audioType(bytes);
+        if (type) { log.push(`wiktionary: OK ${type} ${u}`); return { bytes, type, model: "wiktionary" }; }
+        log.push(`not audio ${u}`);
+      }
     }
-    if (!urls.length) log.push("dictionary: no recording");
-  } catch (e) { log.push(`dictionary: ${String(e).slice(0, 150)}`); }
+  } catch (e) { log.push(`wiktionary: ${String(e).slice(0, 150)}`); }
   return null;
 }
 // tries each model in turn; returns { bytes, type } or { errors }
@@ -370,7 +382,7 @@ async function say(env, raw, debug = false) {
   const t = String(raw || "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
   if (!t || t.length > 80 || !/^[a-z0-9 ,.'?!-]+$/.test(t) || !/[a-z]/.test(t)) return new Response("bad text", { status: 400 });
   const D = await db(env);
-  const single = /^[a-z][a-z'-]*$/.test(t), key = "v3|" + t;
+  const single = /^[a-z][a-z'-]*$/.test(t), key = "v4|" + t;
   if (debug) { const log = []; if (single) await dictBytes(t, log); return new Response(log.concat(env.AI ? (await ttsBytes(env, t, true)).errors : ["no AI binding"]).join("\n")); }
   const hit = await D.prepare("SELECT mp3 FROM tts WHERE t=?").bind(key).first();
   let bytes = hit ? unb64(hit.mp3) : null, type = audioType(bytes);
