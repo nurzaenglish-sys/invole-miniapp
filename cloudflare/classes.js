@@ -386,7 +386,7 @@ export async function onGroupMessage(env, tg, D, m, origin) {
   }
   const g = await D.prepare("SELECT * FROM groups WHERE chat_id=?").bind(chatId).first();
   if (!g) return reply("Сначала назначьте группу: /setgroup A1");
-  if (c === "next") { const r = await postNextInner(env, tg, D, g); if (!r?.ok) return reply(r?.reason === "finished" ? "Все уроки этого уровня пройдены 🎉 /unit 1 — начать заново." : "Уроков для этого уровня нет. Отправьте боту lessons.json."); return; }
+  if (c === "next") { const r = await postNextInner(env, tg, D, g); if (!r?.ok) return reply(r?.reason === "finished" ? "Все уроки этого уровня пройдены 🎉 /unit 1 — начать заново." : "Уроков для этого уровня нет. Отправьте боту lessons.json."); return reply(r.unit ? `✅ Опубликовано: ${esc(r.unit)} · часть «${esc(r.part)}». Смотрите во вкладках.` : "✅ Опубликовано. Смотрите во вкладках."); }
   if (c === "unit") { const n = parseInt(arg, 10); if (!(n > 0)) return reply("Например: /unit 5"); await D.prepare("UPDATE groups SET unit=?, part=0 WHERE chat_id=?").bind(n, chatId).run(); return reply(`Следующий урок: Unit ${n}.`); }
   if (c === "time") { if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(arg.trim())) return reply("Например: /time 18:00"); await D.prepare("UPDATE groups SET time=? WHERE chat_id=?").bind(arg.trim(), chatId).run(); return reply(`Время публикаций: ${arg.trim()}.`); }
   if (c === "days") { const d = [...new Set(arg.split(/[,\s]+/).map(Number).filter(x => x >= 1 && x <= 7))].sort(); if (!d.length) return reply("Например: /days 1,3,5"); await D.prepare("UPDATE groups SET days=? WHERE chat_id=?").bind(d.join(","), chatId).run(); return reply(`Дни публикаций: ${d.join(", ")}.`); }
