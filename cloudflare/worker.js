@@ -333,12 +333,31 @@ async function audioOf(r) {
   if (r.result) return audioOf(r.result);
   return null;
 }
+// single words: a real recording from the free dictionary API (Wiktionary audio, British first)
+async function dictBytes(word, log) {
+  try {
+    const r = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word), { headers: { "User-Agent": "InvoleBot/1.0" } });
+    if (!r.ok) { log.push(`dictionary: HTTP ${r.status}`); return null; }
+    const urls = [...new Set((await r.json()).flatMap(e => (e.phonetics || []).map(p => p.audio)).filter(Boolean))];
+    const rank = u => /-uk\.mp3$/.test(u) ? 0 : /-us\.mp3$/.test(u) ? 1 : /-au\.mp3$/.test(u) ? 2 : 3;
+    urls.sort((a, b) => rank(a) - rank(b));
+    for (const u of urls.slice(0, 3)) {
+      const a = await fetch(u.startsWith("//") ? "https:" + u : u, { headers: { "User-Agent": "InvoleBot/1.0" } });
+      if (!a.ok) { log.push(`dictionary audio: HTTP ${a.status} ${u}`); continue; }
+      const bytes = new Uint8Array(await a.arrayBuffer()), type = audioType(bytes);
+      if (type) { log.push(`dictionary: OK ${u}`); return { bytes, type, model: "dictionary" }; }
+      log.push(`dictionary audio: not audio ${u}`);
+    }
+    if (!urls.length) log.push("dictionary: no recording");
+  } catch (e) { log.push(`dictionary: ${String(e).slice(0, 150)}`); }
+  return null;
+}
 // tries each model in turn; returns { bytes, type } or { errors }
 async function ttsBytes(env, text, all = false) {
   const errors = [];
   for (const [model, input] of TTS_MODELS) {
     try {
-      const raw = await env.AI.run(model, input(text)), kind = describe(raw);
+      const raw = await env.AI.run(model, input(/[.!?]$/.test(text) ? text : text + ".")), kind = describe(raw);
       const bytes = await audioOf(raw), type = audioType(bytes);
       if (type && !all) return { bytes, type, model };
       const head = bytes ? [...bytes.subarray(0, 12)].map(x => x.toString(16).padStart(2, "0")).join(" ") : "-";
@@ -351,15 +370,17 @@ async function say(env, raw, debug = false) {
   const t = String(raw || "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
   if (!t || t.length > 80 || !/^[a-z0-9 ,.'?!-]+$/.test(t) || !/[a-z]/.test(t)) return new Response("bad text", { status: 400 });
   const D = await db(env);
-  if (debug) return new Response(env.AI ? (await ttsBytes(env, t, true)).errors.join("\n") : "no AI binding");
-  const hit = await D.prepare("SELECT mp3 FROM tts WHERE t=?").bind(t).first();
+  const single = /^[a-z][a-z'-]*$/.test(t), key = "v3|" + t;
+  if (debug) { const log = []; if (single) await dictBytes(t, log); return new Response(log.concat(env.AI ? (await ttsBytes(env, t, true)).errors : ["no AI binding"]).join("\n")); }
+  const hit = await D.prepare("SELECT mp3 FROM tts WHERE t=?").bind(key).first();
   let bytes = hit ? unb64(hit.mp3) : null, type = audioType(bytes);
   if (!type) {
-    if (!env.AI) return new Response("no tts", { status: 404 });
-    const r = await ttsBytes(env, t);
+    const dict = single ? await dictBytes(t, []) : null;
+    if (!dict && !env.AI) return new Response("no tts", { status: 404 });
+    const r = dict || await ttsBytes(env, t);
     if (!r.bytes) { console.log("tts failed", r.errors.join(" | ")); return new Response("tts failed\n" + r.errors.join("\n"), { status: 502 }); }
     bytes = r.bytes; type = r.type;
-    await D.prepare("INSERT OR REPLACE INTO tts (t, mp3) VALUES (?, ?)").bind(t, b64(bytes)).run();
+    await D.prepare("INSERT OR REPLACE INTO tts (t, mp3) VALUES (?, ?)").bind(key, b64(bytes)).run();
   }
   return new Response(bytes, { headers: { "Content-Type": type, "Cache-Control": "public, max-age=86400" } });
 }

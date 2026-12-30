@@ -1326,7 +1326,7 @@ function ttsSpeak(t, rate) {
     setTimeout(() => { try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) {} }, 60);
   } catch (e) {}
 }
-const sayUrl = t => "say?v=2&t=" + encodeURIComponent(String(t).trim().slice(0, 80));
+const sayUrl = t => "say?v=3&t=" + encodeURIComponent(String(t).trim().slice(0, 80));
 // warm the server voice for a lesson's words, one by one, so the 🔊 buttons play at once
 async function prefetchSay(words) {
   for (const w of words) { if (!w || hasAudio(w)) continue; try { await fetch(sayUrl(w)); } catch (e) { return; } }
