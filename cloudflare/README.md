@@ -67,3 +67,6 @@ So'ng `https://<worker-manzili>/setup` ni bir marta oching.
 
 Команды учителя в группе: `/next`, `/unit 5`, `/time 18:00`, `/days 1,3,5`, `/pause`, `/resume`, `/status`,
 `/report` (отчёт по ДЗ и опросам приходит учителю в личку).
+
+### Произношение слов
+Отдельные слова озвучиваются записями носителей языка из Wiktionary / Wikimedia Commons (лицензии CC BY-SA и др., авторы указаны на страницах файлов Commons). Фразы и слова без записи озвучивает Workers AI (Deepgram Aura). Записи сохраняются в D1 (таблица `tts`). Проверка: `/say?t=word&debug=1`.
