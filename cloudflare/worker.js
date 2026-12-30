@@ -349,7 +349,7 @@ async function dictBytes(word, log) {
     if (!files.length) { log.push("wiktionary: no recording"); return null; }
     for (const f of files.slice(0, 3)) {
       const ii = await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&titles=" + encodeURIComponent(f), { headers: WIKI_UA });
-      const url = Object.values((await ii.json())?.query?.pages || {})[0]?.imageinfo?.[0]?.url;
+      const url = (Object.values((await ii.json())?.query?.pages || {})[0]?.imageinfo?.[0]?.url || "").split("?")[0];
       if (!url) { log.push(`commons: no url ${f}`); continue; }
       const name = url.split("/").pop();
       const tries = [url.replace("/wikipedia/commons/", "/wikipedia/commons/transcoded/") + "/" + name + ".mp3", url];
