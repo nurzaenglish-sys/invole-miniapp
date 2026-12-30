@@ -61,7 +61,8 @@ async function canManage(env, D, tg, chatId, uid) {
 async function botLink(env, D, tg, payload) {
   let name = await meta(D, "bot_username");
   if (!name) { const me = await tg(env, "getMe", {}); name = me?.result?.username; if (name) await meta(D, "bot_username", name); }
-  return name ? `https://t.me/${name}?start=${payload}` : null;
+  if (!name) return null;
+  return (await meta(D, "main_app")) === "1" ? `https://t.me/${name}?startapp=${payload}` : `https://t.me/${name}?start=${payload}`;
 }
 function chunks(text, max = 3900) {
   const out = []; let cur = "";
@@ -198,7 +199,8 @@ async function a1Extra(env, tg, D, g, u, part) {
 
 export async function postNextInner(env, tg, D, g) {
   const name = await meta(D, "bot_username") || (await botLink(env, D, tg, "x"), await meta(D, "bot_username"));
-  const link = name ? p => `https://t.me/${name}?start=${p}` : null;
+  const direct = (await meta(D, "main_app")) === "1";
+  const link = name ? p => `https://t.me/${name}?${direct ? "startapp" : "start"}=${p}` : null;
   if (g.level === "ORT") return postOrt(env, tg, D, g, link);
   const units = await levelUnits(D, g.level);
   if (!units.length) return { ok: false, reason: "no_lessons" };
@@ -440,6 +442,14 @@ export async function onClassUpdate(env, tg, D, update, origin) {
 // ───────── teacher DM: /teacher, lessons.json import, channel post ─────────
 export async function onTeacherDM(env, tg, D, m, origin) {
   const uid = m.from.id, text = (m.text || "").trim();
+  const ma = text.match(/^\/mainapp(?:\s+(on|off))?\s*$/i);
+  if (ma && (await isAdmin(env, D, uid))) {
+    if (ma[1]) await meta(D, "main_app", ma[1].toLowerCase() === "on" ? "1" : "0");
+    const on = (await meta(D, "main_app")) === "1";
+    return tg(env, "sendMessage", { chat_id: uid, parse_mode: "HTML", text: on
+      ? "✅ Кнопки «Открыть урок» в группах теперь открывают Mini App сразу, без сообщений в чате с ботом. (Новые публикации.)\n/mainapp off — вернуть как было."
+      : "Кнопки в группах открывают чат с ботом.\nЧтобы открывать Mini App сразу: @BotFather → /mybots → бот → Bot Settings → Configure Mini App → Enable Mini App → отправьте адрес приложения. Затем отправьте сюда <b>/mainapp on</b>." });
+  }
   if (/^\/teacher\b/.test(text)) {
     const owner = await meta(D, "owner");
     if (!owner && !String(env.ADMIN_IDS || "").trim()) { await meta(D, "owner", uid); }

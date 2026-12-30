@@ -247,7 +247,7 @@ async function onUpdate(env, update, origin) {
   if (update.chat_join_request || update.poll_answer || (update.message && update.message.chat?.type !== "private")) return onClassUpdate(env, tg, D, update, origin);
   const m = update.message;
   if (!m || !m.from || m.chat?.type !== "private") return;
-  if (/^\/(teacher|channel)\b/.test(m.text || "") || m.document) { await upsertUser(env, m.from.id, m.from.first_name || "friend"); if (await onTeacherDM(env, tg, D, m, origin)) return; }
+  if (/^\/(teacher|channel|mainapp)\b/.test(m.text || "") || m.document) { await upsertUser(env, m.from.id, m.from.first_name || "friend"); if (await onTeacherDM(env, tg, D, m, origin)) return; }
   const uid = m.from.id, first = m.from.first_name || "friend";
   const u = await getUser(env, uid);
   const lang = norm(u?.lang || guessLang(m.from.language_code));
@@ -262,7 +262,13 @@ async function onUpdate(env, update, origin) {
     await upsertUser(env, uid, first);
     const page = START_PAGES[sp[1]], url = `${appUrl(origin)}?open=${page}${sp[2] ? "&id=" + sp[2] : ""}${sp[1] === "hw" ? "&hw=1" : ""}`;
     const label = { lesson: sp[1] === "hw" ? "✅ Открыть домашнее задание" : "📘 Открыть урок", groups: "🧭 Тест и мои группы", ort: "⏱ Начать пробный тест" }[page];
-    return tg(env, "sendMessage", { chat_id: uid, text: "👇", reply_markup: { inline_keyboard: [[{ text: label, web_app: { url } }]] } });
+    const D2 = await db(env), prevKey = `btn_${uid}`;
+    const prev = (await D2.prepare("SELECT v FROM meta WHERE k=?").bind(prevKey).first())?.v;
+    if (m.message_id) await tg(env, "deleteMessage", { chat_id: uid, message_id: m.message_id });
+    if (prev) await tg(env, "deleteMessage", { chat_id: uid, message_id: Number(prev) });
+    const r = await tg(env, "sendMessage", { chat_id: uid, text: "👇", reply_markup: { inline_keyboard: [[{ text: label, web_app: { url } }]] } });
+    if (r?.result?.message_id) await D2.prepare("INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(prevKey, String(r.result.message_id)).run();
+    return r;
   }
   if (/^\/start\b/.test(text)) {
     await upsertUser(env, uid, first);

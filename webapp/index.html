@@ -1774,6 +1774,7 @@ function profile() {
 let lessonId = null, lessonHw = false, afterOnboard = null, grpCache = null;
 const backBar = to => `<button class="txt-btn" id="bk" style="display:flex;align-items:center;gap:6px;margin-bottom:8px">${ic("chevL") || "‹"} ${T("back")}</button>`;
 function bindBack(to) { const b = $("#bk"); if (b) b.onclick = () => go(to); }
+let lessLv = null;
 async function groupsView() {
   app.innerHTML = `${backBar()}<h1 class="page-h">${T("grpTitle")}</h1><p class="page-sub">${T("grpSub")}</p><div id="gbody"><div class="card muted">…</div></div>`;
   bindBack("home");
@@ -1784,7 +1785,8 @@ async function groupsView() {
   const rows = d.groups.map(g => `<div class="card grp"><span class="lv ${g.level === "ORT" ? "ort" : ""}">${g.level === "ORT" ? "ОРТ" : g.level}</span>
       <span class="grow"><b>${esc(g.level === "ORT" ? T("ortGroup") : g.title)}</b><br>${g.open ? `<span class="tag ok">${d.member.includes(g.level) ? "✓" : ""} ${g.level === "ORT" ? T("ortSub").split("·")[0] : T("grpLevel", g.level)}</span>` : `<span class="tag warn">${ic("lock")} ${T("forLevel", g.level)}</span>`}</span>
       ${g.open && !d.member.includes(g.level) ? `<button class="btn sm" data-inv="${esc(g.invite)}" style="flex:none;width:auto;padding:10px 14px">${T("joinBtn")}</button>` : ""}</div>`).join("");
-  const levels = d.teacher ? ["A1", "A1S", "B1", "B2", "C2", "A2", "C1"] : [...new Set(d.member.filter(x => x !== "ORT").flatMap(x => x === "A1" ? ["A1", "A1S"] : [x]))];
+  const ORDER = ["A1", "A1S", "A2", "B1", "B2", "C1", "C2"];
+  const levels = (d.teacher ? ORDER : [...new Set(d.member.filter(x => x !== "ORT").flatMap(x => x === "A1" ? ["A1", "A1S"] : [x]))]).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
   app.querySelector("#gbody").innerHTML = `<div class="card" style="display:flex;align-items:center;gap:10px"><span class="grow"><b>${lvl ? T("grpLevel", lvl) : T("takeTest")}</b></span><button class="btn sec sm" id="lt" style="width:auto;flex:none;padding:9px 12px">${T("takeTest")}</button></div>
     ${rows || `<div class="card muted">${T("noGroups")}</div>`}
     <h2 style="margin:18px 0 8px">${T("lessonsT")}${d.teacher ? ` <span class="tag ok">${T("teacherAll")}</span>` : ""}</h2><div id="lessList">${levels.length ? "" : `<div class="card muted">${T("joinFirst")}</div>`}</div>
@@ -1792,15 +1794,23 @@ async function groupsView() {
   $("#lt").onclick = () => startIltl(() => { syncProfile(); setTimeout(() => go("groups"), 400); });
   app.querySelectorAll("[data-inv]").forEach(b => b.onclick = () => { const u = b.dataset.inv; if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else openLink(u); });
   if ($("#ortBtn")) $("#ortBtn").onclick = () => go("ort");
-  for (const lv of levels) {
-    let r; try { r = await api("GET", "/lessons/" + lv); } catch (e) { continue; }
-    if (!r.units || !r.units.length || view !== "groups") continue;
-    const box = document.createElement("div"); box.className = "card";
+  // one level at a time: chips to switch (teacher sees every level, a student only theirs)
+  const lvName = lv => lv === "A1S" ? "A1 · Sounds" : lv;
+  const showLevel = async lv => {
+    lessLv = lv;
+    const list = $("#lessList"); if (!list) return;
+    list.innerHTML = (levels.length > 1 ? `<div class="chips" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px">${levels.map(l => `<button class="chip ${l === lv ? "on" : ""}" data-lv="${l}" style="padding:8px 14px;border-radius:999px;border:1px solid var(--line,#333);background:${l === lv ? "var(--brand,#e11d48)" : "transparent"};color:inherit;font-weight:700">${lvName(l)}</button>`).join("")}</div>` : "") + `<div class="card muted">…</div>`;
+    list.querySelectorAll("[data-lv]").forEach(c => c.onclick = () => showLevel(c.dataset.lv));
+    let r; try { r = await api("GET", "/lessons/" + lv); } catch (e) { r = null; }
+    if (view !== "groups" || lessLv !== lv) return;
+    const box = list.lastElementChild;
+    if (!r || !r.units || !r.units.length) { box.textContent = T("joinFirst"); return; }
+    box.className = "card"; box.classList.remove("muted");
     box.innerHTML = `<div class="card-head"><h2>${lv === "A1S" ? "A1 · Sounds & Speaking" : lv + " · Grammar Steps"}</h2><span class="cnt">· ${r.units.length}</span></div>` +
       r.units.map(u => `<button class="task" data-les="${u.id}" style="width:100%"><span class="box" style="${u.hw ? "background:var(--green);border-color:var(--green)" : ""}">${u.hw ? ic("check") : u.n}</span><span class="t">${esc(u.title)}${u.hw ? ` <span class="muted">· ${u.hw[0]}/${u.hw[1]}</span>` : ""}</span></button>`).join("");
-    $("#lessList").appendChild(box);
     box.querySelectorAll("[data-les]").forEach(b => b.onclick = () => { lessonId = b.dataset.les; lessonHw = false; go("lesson"); });
-  }
+  };
+  if (levels.length) showLevel(levels.includes(lessLv) ? lessLv : levels.includes(lvl) ? lvl : levels[0]);
 }
 
 async function lessonView() {
@@ -1821,7 +1831,7 @@ async function lessonView() {
   const exs = (u.exercises || []).map(e => `<p style="margin:12px 0 4px"><b>${esc(e.id)}. ${esc(e.title)}</b></p>` + e.items.map((it, i) => `<div class="exi" data-box="${e.id}${i}"><div class="q" lang="en">${i + 1}. ${esc(it.q)}</div>${field(e.id + i, it.open)}<div class="fix"></div></div>`).join("")).join("");
   const fun = (u.fun || []).map((f, i) => `<div class="exi" data-box="fun${i}"><div class="q" lang="en">${i + 1}. ${esc(f.q)}</div>${field("fun" + i)}<div class="fix"></div></div>`).join("");
   const sp = u.speaking || {};
-  const speak = (sp.topic ? `<p style="margin:0"><b lang="en">${esc(sp.topic)}</b></p>` : "") + li(sp.text) + (u.speaking_part3 && u.speaking_part3.length ? `<p style="margin:10px 0 0"><b>Part 3</b></p>${li(u.speaking_part3)}` : "") +
+  const speakSec = (sp.topic ? `<p style="margin:0"><b lang="en">${esc(sp.topic)}</b></p>` : "") + li(sp.text) + (u.speaking_part3 && u.speaking_part3.length ? `<p style="margin:10px 0 0"><b>Part 3</b></p>${li(u.speaking_part3)}` : "") +
     (u.ideas && u.ideas.length ? `<p class="muted" style="margin:10px 0 0;font-size:14px">${u.ideas.map(esc).join(" · ")}</p>` : "") +
     (u.model && u.model.length ? `<details class="model" style="margin-top:10px"><summary>${T("modelT")}</summary>${u.model.map(p => `<p lang="en" style="line-height:1.55">${esc(p)}</p>`).join("")}</details>` : "") + `<p class="note">🎙 ${T("speakHint")}</p>`;
   const extra = u.sound ? `<p>${u.sound.map(esc).join("<br>")}</p>` : u.raw ? `<p style="white-space:pre-wrap;line-height:1.5">${u.raw.map(esc).join("\n")}</p>` : "";
@@ -1829,7 +1839,7 @@ async function lessonView() {
   app.querySelector("#lbody").innerHTML = `<div class="step">${esc(u.level === "A1S" ? "A1 · Sounds & Speaking" : u.level)} · Unit ${u.n}</div><h1 class="page-h" lang="en">${esc(u.title)}</h1>${u.sub ? `<p class="page-sub">${esc(u.sub)}</p>` : ""}
     ${prev ? `<div class="card"><span class="tag ok">${T("hwPrev", prev.score, prev.total)}</span></div>` : ""}
     ${sec("🔤", extra)}${sec("📚 " + T("vocabT"), vocab)}${sec("📐 " + T("ruleT"), rule)}${sec("📖 " + T("readingT"), reading)}
-    <div id="hwStart"></div>${sec("📝 " + T("exT"), exs)}${sec("🧩 " + T("funT"), fun)}${sec("🗣 " + T("speakT"), speak)}
+    <div id="hwStart"></div>${sec("📝 " + T("exT"), exs)}${sec("🧩 " + T("funT"), fun)}${sec("🗣 " + T("speakT"), speakSec)}
     ${sec("✍️ " + T("writeT"), `<p style="margin:0 0 8px">${esc(u.writing || "")}</p><textarea class="field" id="wr" rows="6" placeholder="${esc(T("writeHere"))}">${esc(A.writing || "")}</textarea>`)}
     <div id="hwRes"></div>${graded ? `<button class="btn" id="sub" style="margin-top:14px">${ic("check")}${T("submitHw")}</button>` : ""}`;
   app.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say));
@@ -1890,6 +1900,8 @@ async function ortView() {
   if (!S.lang && S.onboarded) S.lang = guessLang() || "en";
   ob.step = S.lang ? 0 : -1;
   save();
+  const sp = String((tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "").match(/^(lesson|hw|join|ort|groups)(?:_([A-Z0-9]+-\d+))?$/);
+  if (sp) { params.set("open", { lesson: "lesson", hw: "lesson", join: "groups", ort: "ort", groups: "groups" }[sp[1]]); if (sp[2]) params.set("id", sp[2]); if (sp[1] === "hw") params.set("hw", "1"); }
   const op = params.get("open");
   if (S.onboarded && op === "lesson" && params.get("id")) { lessonId = params.get("id"); lessonHw = !!params.get("hw"); return go("lesson"); }
   if (S.onboarded && (op === "groups" || op === "ort")) return go(op);
