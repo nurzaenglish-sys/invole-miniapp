@@ -274,7 +274,9 @@ async function onUpdate(env, update, origin) {
 
 async function setup(env, origin) {
   const secret = await webhookSecret(env), out = {};
-  out.webhook = (await tg(env, "setWebhook", { url: `${origin}/tg/webhook`, secret_token: secret, allowed_updates: ["message", "chat_join_request", "poll_answer"] })).ok;
+  const wh = await tg(env, "setWebhook", { url: `${origin}/tg/webhook`, secret_token: secret, allowed_updates: ["message", "chat_join_request", "poll_answer"] });
+  out.webhook = !!wh?.ok;
+  if (!out.webhook) out.webhook_error = wh?.description || "no response";
   const me = await tg(env, "getMe", {});
   if (me?.result?.username) await (await db(env)).prepare("INSERT INTO meta (k, v) VALUES ('bot_username', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(me.result.username).run();
   out.menu = (await tg(env, "setChatMenuButton", { menu_button: { type: "web_app", text: "Invole", web_app: { url: appUrl(origin) } } })).ok;
