@@ -6,8 +6,9 @@
   "assets": {
     "directory": "./webapp",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/tg/*", "/setup", "/health", "/app", "/app/"]
+    "run_worker_first": ["/api/*", "/tg/*", "/say", "/setup", "/health", "/app", "/app/"]
   },
+  "ai": { "binding": "AI" },
   "d1_databases": [{ "binding": "DB", "database_name": "invole-db" }],
   "triggers": { "crons": ["* * * * *"] },
   "vars": { "TIMEZONE": "Asia/Tashkent", "GEMINI_MODEL": "gemini-flash-lite-latest" },

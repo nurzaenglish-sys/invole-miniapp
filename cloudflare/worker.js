@@ -20,6 +20,7 @@ const SCHEMA = [
     wrong INTEGER DEFAULT 0, ivl REAL DEFAULT 0, due INTEGER DEFAULT 0, added INTEGER DEFAULT 0, PRIMARY KEY (folder_id, word))`,
   `CREATE TABLE IF NOT EXISTS ai_usage (user_id INTEGER NOT NULL, ts INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
+  `CREATE TABLE IF NOT EXISTS tts (t TEXT PRIMARY KEY, mp3 TEXT)`,
   ...CLASS_SCHEMA,
 ];
 let schemaReady = false;
@@ -301,6 +302,53 @@ async function reminders(env) {
   return rows.length;
 }
 
+// ───────── pronunciation: any word or phrase, Workers AI text-to-speech, stored in D1 ─────────
+const b64 = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const TTS_MODELS = [
+  ["@cf/deepgram/aura-2-en", t => ({ text: t, speaker: "luna", encoding: "mp3" })],
+  ["@cf/deepgram/aura-1", t => ({ text: t, speaker: "luna", encoding: "mp3" })],
+  ["@cf/myshell-ai/melotts", t => ({ prompt: t, lang: "en" })],
+];
+async function audioOf(r) {
+  if (!r) return null;
+  if (r instanceof Response) return new Uint8Array(await r.arrayBuffer());
+  if (r instanceof ReadableStream) return new Uint8Array(await new Response(r).arrayBuffer());
+  if (r instanceof ArrayBuffer) return new Uint8Array(r);
+  if (ArrayBuffer.isView(r)) return new Uint8Array(r.buffer, r.byteOffset, r.byteLength);
+  if (typeof r === "string") return unb64(r);
+  if (r.audio) return audioOf(r.audio);
+  if (r.result) return audioOf(r.result);
+  return null;
+}
+// tries each model in turn; returns { bytes } or { errors }
+async function ttsBytes(env, text) {
+  const errors = [];
+  for (const [model, input] of TTS_MODELS) {
+    try {
+      const bytes = await audioOf(await env.AI.run(model, input(text)));
+      if (bytes && bytes.length > 200) return { bytes };
+      errors.push(`${model}: empty`);
+    } catch (e) { errors.push(`${model}: ${String(e).slice(0, 200)}`); }
+  }
+  return { errors };
+}
+async function say(env, raw) {
+  const t = String(raw || "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
+  if (!t || t.length > 80 || !/^[a-z0-9 ,.'?!-]+$/.test(t) || !/[a-z]/.test(t)) return new Response("bad text", { status: 400 });
+  const D = await db(env);
+  const hit = await D.prepare("SELECT mp3 FROM tts WHERE t=?").bind(t).first();
+  let bytes = hit ? unb64(hit.mp3) : null;
+  if (!bytes) {
+    if (!env.AI) return new Response("no tts", { status: 404 });
+    const r = await ttsBytes(env, t);
+    if (!r.bytes) { console.log("tts failed", r.errors.join(" | ")); return new Response("tts failed\n" + r.errors.join("\n"), { status: 502 }); }
+    bytes = r.bytes;
+    await D.prepare("INSERT OR REPLACE INTO tts (t, mp3) VALUES (?, ?)").bind(t, b64(bytes)).run();
+  }
+  return new Response(bytes, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url), origin = url.origin, path = url.pathname;
@@ -315,6 +363,7 @@ export default {
     }
     if (path === "/setup") return json({ origin, ...(await setup(env, origin)) });
     if (path === "/health") return new Response("ok");
+    if (path === "/say") return say(env, url.searchParams.get("t"));
     if (path === "/app" || path === "/app/") return Response.redirect(`${origin}/${url.search}${url.hash}`, 302);
     return env.ASSETS.fetch(request);
   },
