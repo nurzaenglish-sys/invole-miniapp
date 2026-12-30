@@ -1331,7 +1331,7 @@ function speak(t, rate = .9) {
   try {
     if (!_au) _au = new Audio();
     _au.pause();
-    _au.src = hasAudio(t) ? "audio/" + slugOf(t) + ".mp3" : "say?t=" + encodeURIComponent(t.slice(0, 80));
+    _au.src = hasAudio(t) ? "audio/" + slugOf(t) + ".mp3" : "say?v=2&t=" + encodeURIComponent(t.slice(0, 80));
     _au.playbackRate = rate < .8 ? .7 : 1;
     try { _au.preservesPitch = true; } catch (e) {}
     _au.onerror = () => ttsSpeak(t, rate);
