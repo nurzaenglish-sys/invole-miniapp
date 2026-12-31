@@ -6,6 +6,8 @@ import TEXTS from "./texts.json";
 import { CLASS_SCHEMA, classesApi, classesCron, onClassUpdate, onTeacherDM } from "./classes.js";
 
 const WORD_SET = new Set(Object.values(WORDS).flat().map(w => w.w));
+// any English word or short phrase can be studied; built-in ones come with data, others are looked up (/api/words)
+const okWord = w => typeof w === "string" && (WORD_SET.has(w) || /^[a-z][a-z' -]{0,39}$/.test(w));
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const { T, LANGS, GOALS, OBSTACLES, SYSTEM } = TEXTS;
 const LANG_NAMES = { en: "English", ru: "Russian", ky: "Kyrgyz" };
@@ -21,6 +23,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS ai_usage (user_id INTEGER NOT NULL, ts INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS tts (t TEXT PRIMARY KEY, mp3 TEXT)`,
+  `CREATE TABLE IF NOT EXISTS dict (w TEXT PRIMARY KEY, data TEXT)`,
   ...CLASS_SCHEMA,
 ];
 let schemaReady = false;
@@ -90,7 +93,7 @@ async function api(request, env, path) {
     const u = await getUser(env, uid), out = [];
     for (const f of await folders(env, uid)) {
       const ws = (await D.prepare("SELECT * FROM folder_words WHERE folder_id=? ORDER BY rowid").bind(f.id).all()).results;
-      out.push({ id: f.id, name: f.name, words: ws.filter(w => WORD_SET.has(w.word)).map(w => ({ w: w.word, ok: w.correct, bad: w.wrong, ivl: w.ivl || 0, due: w.due || 0, added: w.added || 0 })) });
+      out.push({ id: f.id, name: f.name, words: ws.filter(w => okWord(w.word)).map(w => ({ w: w.word, ok: w.correct, bad: w.wrong, ivl: w.ivl || 0, due: w.due || 0, added: w.added || 0 })) });
     }
     const times = parseList(u.times);
     return json({
@@ -144,7 +147,7 @@ async function api(request, env, path) {
     if (!(await ownedFolder(env, uid, fid))) return json({ error: "not_found" }, 404);
     if (m === "POST" && !mt[2]) {
       const word = String((await body()).word || "");
-      if (!WORD_SET.has(word)) return json({ error: "bad_request" }, 400);
+      if (!okWord(word)) return json({ error: "bad_request" }, 400);
       await D.prepare("INSERT OR IGNORE INTO folder_words (folder_id, word, added) VALUES (?, ?, ?)").bind(fid, word, now()).run();
       await addXp(env, uid, 2);
       return json({ ok: true });
@@ -157,7 +160,7 @@ async function api(request, env, path) {
   if (path === "/progress" && m === "POST") {
     const d = await body(), mine = new Set((await folders(env, uid)).map(f => f.id));
     for (const r of (Array.isArray(d.results) ? d.results : []).slice(0, 100)) {
-      if (!r || !mine.has(r.fid) || !WORD_SET.has(r.word)) continue;
+      if (!r || !mine.has(r.fid) || !okWord(r.word)) continue;
       const row = await D.prepare("SELECT ivl FROM folder_words WHERE folder_id=? AND word=?").bind(r.fid, r.word).first();
       if (!row) continue;
       const col = r.ok ? "correct" : "wrong";
@@ -171,6 +174,7 @@ async function api(request, env, path) {
     return json({ ok: true });
   }
   if (path === "/ai" && m === "POST") return json(await aiReply(env, uid, (await body()).messages));
+  if (path === "/words" && m === "POST") return json({ entries: await lookupWords(env, (await body()).words) });
   const cr = await classesApi(env, tg, D, uid, path, m, m === "POST" ? await body() : {});
   if (cr) { const { status, ...rest } = cr; return json(rest, status || 200); }
   return json({ error: "not_found" }, 404);
@@ -226,6 +230,69 @@ async function aiReply(env, uid, history) {
   if (["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII"].includes(c.finishReason)) return { error: "refusal" };
   const text = (c.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join("\n").trim();
   return text ? { reply: text } : { error: "busy" };
+}
+
+// ───────── dictionary for words outside the built-in list ─────────
+// sources: D1 cache → lesson vocabulary (IPA, Russian, level) → Verb Power (Russian, synonyms) → Gemini (the rest)
+let VOCAB = null;
+async function vocabIndex(D) {
+  if (VOCAB) return VOCAB;
+  const idx = {};
+  try {
+    for (const r of (await D.prepare("SELECT level, data FROM lessons").all()).results) {
+      for (const v of JSON.parse(r.data).vocab || []) {
+        const w = String(v.w || "").toLowerCase().trim();
+        if (w && !idx[w]) idx[w] = { ipa: v.ipa || "", ru: v.ru || "", level: r.level === "A1S" ? "A1" : r.level };
+      }
+    }
+    for (const r of (await D.prepare("SELECT level, data FROM verbs").all()).results) {
+      const v = JSON.parse(r.data), w = String(v.verb || "").toLowerCase().trim();
+      if (w) idx[w] = { ...(idx[w] || {}), ru: (idx[w] && idx[w].ru) || v.ru || "", level: (idx[w] && idx[w].level) || r.level, syn: v.syn ? String(v.syn).split(/,\s*/).slice(0, 3) : [] };
+    }
+  } catch (e) { console.log("vocab index", String(e)); }
+  return (VOCAB = idx);
+}
+async function geminiWords(env, words) {
+  if (!env.GEMINI_API_KEY || !words.length) return {};
+  const model = env.GEMINI_MODEL || "gemini-flash-lite-latest";
+  const base = env.GEMINI_URL || "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent";
+  const prompt = `For each English word or phrase below, return a JSON array of objects with keys:
+w (as given), ok (false if it is not a real English word or phrase), ipa (British IPA in slashes), pos (noun, verb, adjective, adverb, phrase...),
+ru (short Russian translation), ky (short Kyrgyz translation), def (simple English definition, max 15 words), ex (one short example sentence),
+syn (array of up to 3 synonyms), level (CEFR level A1-C2). Words: ${words.join(", ")}`;
+  try {
+    const r = await fetch(base.replace("{model}", model), {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+      body: JSON.stringify({ generationConfig: { temperature: 0.2, maxOutputTokens: 4096, responseMimeType: "application/json" }, contents: [{ role: "user", parts: [{ text: prompt }] }] }),
+    });
+    const data = await r.json();
+    if (r.status !== 200) { console.log("Gemini words HTTP", r.status, String(data?.error?.message || "").slice(0, 150)); return {}; }
+    const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
+    const arr = JSON.parse(text.slice(text.indexOf("["), text.lastIndexOf("]") + 1));
+    return Object.fromEntries(arr.filter(x => x && x.w).map(x => [String(x.w).toLowerCase().trim(), x]));
+  } catch (e) { console.log("Gemini words", String(e)); return {}; }
+}
+const clip = (v, n) => String(v ?? "").slice(0, n);
+async function lookupWords(env, list) {
+  const words = [...new Set((Array.isArray(list) ? list : []).map(w => String(w || "").toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim()))]
+    .filter(w => /^[a-z][a-z' -]{0,39}$/.test(w) && !WORD_SET.has(w)).slice(0, 30);
+  if (!words.length) return {};
+  const D = await db(env), out = {};
+  const cached = (await D.prepare(`SELECT w, data FROM dict WHERE w IN (${words.map(() => "?").join(",")})`).bind(...words).all()).results;
+  for (const r of cached) out[r.w] = JSON.parse(r.data);
+  const rest = words.filter(w => !(w in out));
+  if (!rest.length) return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
+  const idx = await vocabIndex(D), ai = await geminiWords(env, rest);
+  for (const w of rest) {
+    const a = ai[w] || {}, b = idx[w] || {};
+    if (a.ok === false && !b.ru) { await D.prepare("INSERT OR REPLACE INTO dict (w, data) VALUES (?, ?)").bind(w, "null").run(); continue; }
+    const e = { w, ipa: clip(b.ipa || a.ipa, 60), pos: clip(a.pos || "", 20), ru: clip(b.ru || a.ru, 120), ky: clip(a.ky || "", 120), def: clip(a.def || "", 200),
+      ex: clip(a.ex || "", 200), syn: (Array.isArray(a.syn) && a.syn.length ? a.syn : b.syn || []).slice(0, 3).map(x => clip(x, 30)), level: /^[ABC][12]$/.test(b.level || a.level) ? (b.level || a.level) : "B1" };
+    if (!e.ru && !e.ky) continue; // nothing known: try again later
+    out[w] = e;
+    if (a.w) await D.prepare("INSERT OR REPLACE INTO dict (w, data) VALUES (?, ?)").bind(w, JSON.stringify(e)).run();
+  }
+  return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
 // ───────── Telegram bot (main.py) ─────────

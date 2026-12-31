@@ -693,7 +693,7 @@ const STR = {
   speakHint: ["Record a voice message in the group's Speaking topic.", "Запишите голосовое в теме Speaking вашей группы.", "Топтун Speaking темасына үн билдирүү жаздырыңыз."],
   ortTitle: ["ORT mock test", "Пробный тест ОРТ", "ЖРТ сынамык тести"], ortSub: ["20 questions · 30 minutes · English subject test format", "20 вопросов · 30 минут · формат предметного теста по английскому", "20 суроо · 30 мүнөт · англис тили предметтик тестинин форматы"],
   ortStart: ["Start", "Начать", "Баштоо"], ortFinish: ["Finish", "Завершить", "Бүтүрүү"], back: ["Back", "Назад", "Артка"],
-  notFound: ["Lesson not found", "Урок не найден", "Сабак табылган жок"], teacherAll: ["Teacher: all levels", "Учитель: все уровни", "Мугалим: бардык деңгээлдер"],
+  lesNotFound: ["Lesson not found", "Урок не найден", "Сабак табылган жок"], teacherAll: ["Teacher: all levels", "Учитель: все уровни", "Мугалим: бардык деңгээлдер"],
   noServer: ["Can't reach the server", "Нет связи с сервером", "Сервер менен байланыш жок"],
   nDue: n => [`${n} words are due for review`, `${n} слов пора повторить`, `${n} сөздү кайталоо убагы келди`], nLesson: t => [`Your lesson time: ${t}`, `Время занятия: ${t}`, `Сабак убактың: ${t}`],
   nTest: ["Not sure about your level? Take the ILTL Level Test", "Не уверен в уровне? Пройди ILTL Level Test", "Деңгээлиңе ишенбейсиңби? ILTL Level Test тапшыр"],
@@ -735,6 +735,22 @@ const STR = {
 
 const ALL = Object.entries(WORDS).flatMap(([lvl, ws]) => ws.map(w => ({ ...w, level: lvl })));
 const BY = Object.fromEntries(ALL.map(w => [w.w, w]));
+// words beyond the built-in list come from the server dictionary (/api/words) and are kept on the device
+const DICT_KEY = "itc_dict_v1";
+try { for (const [w, e] of Object.entries(JSON.parse(localStorage.getItem(DICT_KEY) || "{}"))) if (!BY[w] && e) BY[w] = e; } catch (e) {}
+const customWords = () => Object.values(BY).filter(w => w.custom);
+const STOP = new Set("the a an is are am was were be been being to of and or in on at for with it its this that these those i you he she we they my your his her our their me him us them do does did not no yes have has had will would can could should so but if as by from up down out there here what who whom which when where how why very too also just all some any than then into about over again more most much many such only own same other each few both off once".split(" "));
+async function ensureWords(list) {
+  const need = [...new Set(list.map(w => String(w || "").toLowerCase().trim()))].filter(w => w && !BY[w] && /^[a-z][a-z' -]{1,39}$/.test(w));
+  if (!need.length || !API.on) return 0;
+  let n = 0;
+  for (let i = 0; i < need.length; i += 30) {
+    let r; try { r = await api("POST", "/words", { words: need.slice(i, i + 30) }); } catch (e) { break; }
+    for (const [w, e] of Object.entries((r && r.entries) || {})) { BY[w] = { w, ipa: "", pos: "", ru: "", ky: "", def: "", ex: "", syn: [], level: "B1", ...e, custom: true }; n++; }
+  }
+  try { localStorage.setItem(DICT_KEY, JSON.stringify(Object.fromEntries(customWords().map(w => [w.w, w])))); } catch (e) {}
+  return n;
+}
 const TEST = LEVELS.flatMap(l => (window.LEVEL_TEST[l] || []).map(([q, opts, ans]) => ({ level: l, q, opts, ans })));
 const levelFromResults = per => { let r = "A1"; for (const l of LEVELS) { const c = per[l] || 0; if (c >= 3) r = l; else if (c <= 1) break; } return r; };
 const EFSET = [[30, "A1"], [40, "A2"], [50, "B1"], [60, "B2"], [70, "C1"], [100, "C2"]];
@@ -779,7 +795,7 @@ const L = () => S.lang || "en";
 const LI = () => ({ en: 0, ru: 1, ky: 2 })[L()];
 const T = (k, ...a) => { const v = STR[k]; return typeof v === "function" ? v(...a)[LI()] : v[LI()]; };
 const trLang = () => S.trLang || (L() === "ky" ? "ky" : "ru");
-const meaning = w => w[trLang()];
+const meaning = w => w[trLang()] || w.ru || w.ky || "";
 const tr = w => (L() === "ru" || L() === "ky") ? w[L()] : null;
 const $ = s => document.querySelector(s);
 const app = $("#app");
@@ -1214,15 +1230,18 @@ function addView() {
     <div class="grid3" id="aTiles"><button class="tile" id="tLvl">${ic("layers")}${T("byLevel")}</button><button class="tile" id="tText">${ic("file")}${T("fromText")}</button><button class="tile" id="tList">${ic("listplus")}${T("fromList")}</button></div>
     ${recent.length ? `<div class="section-lab">${T("recent")}</div>${recent.map(w => `<button class="wrow" data-w="${w.w}" data-f="${w.fid}"><span class="w">${w.w}</span><span class="m">${esc(meaning(w))}</span></button>`).join("")}` : ""}`;
   app.querySelectorAll("[data-tl]").forEach(b => b.onclick = () => { S.trLang = b.dataset.tl; save(); addView(); });
-  const q = $("#aq");
+  const q = $("#aq"), looked = new Set(); let lookT = null;
   const draw = () => {
     const s = q.value.trim().toLowerCase(); $("#aTiles").classList.toggle("hide", !!s);
     if (!s) { $("#ares").innerHTML = ""; return; }
     const inAny = new Set(allWords().map(w => w.w));
-    const rows = ALL.map(w => [w, w.w.startsWith(s) ? 0 : w.w.includes(s) ? 1 : (w.ru.toLowerCase().includes(s) || w.ky.toLowerCase().includes(s)) ? 2 : 9]).filter(x => x[1] < 9).sort((a, b) => a[1] - b[1]).slice(0, 12).map(x => x[0]);
+    const rows = ALL.concat(customWords()).map(w => [w, w.w.startsWith(s) ? 0 : w.w.includes(s) ? 1 : (w.ru.toLowerCase().includes(s) || w.ky.toLowerCase().includes(s)) ? 2 : 9]).filter(x => x[1] < 9).sort((a, b) => a[1] - b[1]).slice(0, 12).map(x => x[0]);
     $("#ares").innerHTML = rows.length ? rows.map(w => `<div class="wrow"><button class="grow" style="text-align:left" data-w="${w.w}"><span class="w">${w.w}</span> <span class="lvl">${w.level}</span><br><span class="muted">${esc(meaning(w))}</span></button>
         <button class="plus-btn ${inAny.has(w.w) ? "in" : ""}" data-p="${w.w}" aria-label="${esc(T("add"))} ${w.w}">${ic(inAny.has(w.w) ? "check" : "plus")}</button></div>`).join("")
-      : `<p class="muted">${T("notFound")}: «${esc(q.value.trim())}»</p>`;
+      : /^[a-z][a-z' -]{1,39}$/.test(s) && API.on && !looked.has(s) ? `<p class="muted">… ${esc(q.value.trim())}</p>` : `<p class="muted">${T("notFound")}: «${esc(q.value.trim())}»</p>`;
+    if (!rows.length && /^[a-z][a-z' -]{1,39}$/.test(s) && API.on && !looked.has(s)) {
+      clearTimeout(lookT); lookT = setTimeout(async () => { looked.add(s); await ensureWords([s]); if (q.value.trim().toLowerCase() === s) draw(); }, 600);
+    }
     $("#ares").querySelectorAll("[data-w]").forEach(b => b.onclick = () => wordSheet(b.dataset.w));
     $("#ares").querySelectorAll("[data-p]").forEach(b => b.onclick = async () => { if (inAny.has(b.dataset.p)) return; const f = await targetFolder(); if (f && addWord(f.id, b.dataset.p)) draw(); });
   };
@@ -1249,7 +1268,7 @@ async function levelSheet() {
 function findInText(text) {
   const low = " " + text.toLowerCase().replace(/[^a-z' \n,-]/g, " ") + " ";
   const found = new Set(), missing = new Set();
-  ALL.filter(w => w.w.includes(" ") && low.includes(" " + w.w + " ")).forEach(w => found.add(w.w));
+  ALL.concat(customWords()).filter(w => w.w.includes(" ") && low.includes(" " + w.w + " ")).forEach(w => found.add(w.w));
   for (const tok of low.split(/[\s,]+/).filter(t => t.length > 1)) {
     const t = tok.replace(/^'+|'+$/g, "");
     const c = [t, t.replace(/ies$/, "y"), t.replace(/es$/, ""), t.replace(/s$/, ""), t.replace(/ed$/, ""), t.replace(/ed$/, "e"), t.replace(/d$/, ""), t.replace(/ing$/, ""), t.replace(/ing$/, "e"), t.replace(/ly$/, "")].find(x => BY[x]);
@@ -1262,7 +1281,9 @@ function importSheet(kind) {
     <textarea class="field" id="impT" style="margin-top:12px" aria-label="${esc(T(kind === "text" ? "textPh" : "listPh"))}" placeholder="${esc(T(kind === "text" ? "textPh" : "listPh"))}"></textarea>
     <button class="btn" style="margin-top:12px" id="impGo">${ic("search")}${T("findWords")}</button><div id="impR"></div>`, () => {
     $("#impGo").onclick = async () => {
-      const [found, missing] = findInText($("#impT").value);
+      let [found, missing] = findInText($("#impT").value);
+      const ask = missing.filter(w => !STOP.has(w) && w.length > 2).slice(0, 60);
+      if (ask.length && API.on) { $("#impR").innerHTML = `<p class="muted" style="margin:14px 0">…</p>`; await ensureWords(ask); [found, missing] = findInText($("#impT").value); }
       const f = await targetFolder(); if (!f) return;
       const have = new Set(f.words.map(w => w.w)), fresh = found.filter(w => !have.has(w));
       const listMissing = kind === "list" ? missing.slice(0, 20) : [];
@@ -1817,7 +1838,7 @@ async function lessonView() {
   app.innerHTML = `${backBar()}<div id="lbody"><div class="card muted">…</div></div>`;
   bindBack("groups");
   if (!API.on) { $("#lbody").innerHTML = `<div class="card">${T("offlineGrp")}</div>`; return; }
-  let d; try { d = await api("GET", "/lesson/" + encodeURIComponent(lessonId)); } catch (e) { $("#lbody").innerHTML = `<div class="card">${String(e.message) === "403" ? T("joinFirst") : T("notFound")}</div>`; return; }
+  let d; try { d = await api("GET", "/lesson/" + encodeURIComponent(lessonId)); } catch (e) { $("#lbody").innerHTML = `<div class="card">${String(e.message) === "403" ? T("joinFirst") : T("lesNotFound")}</div>`; return; }
   const u = d.unit, prev = d.hw, A = (prev && prev.answers) || {};
   const sec = (title, inner) => inner ? `<section class="card les-sec"><h3>${title}</h3>${inner}</section>` : "";
   const vocab = (u.vocab || []).map(v => `<div class="vrow"><span><b lang="en">${esc(v.w)}</b> <span class="ipa">${esc(v.ipa)}</span><br><span class="muted" style="font-size:14px">${esc(v.ru)}</span></span><button class="say" data-say="${esc(v.w)}" aria-label="Listen">${ic("volume")}</button></div>`).join("");
@@ -1896,6 +1917,7 @@ async function ortView() {
   if (tg && tg.initData) {
     try { const d = await api("GET", "/state"); API.on = true; Object.assign(S, d); if (!LANGS[S.lang]) S.lang = null; if (!S.level) S.onboarded = false; }
     catch (e) { /* static hosting: work offline with localStorage */ }
+    if (API.on) await Promise.race([ensureWords(S.folders.flatMap(f => f.words.map(x => x.w))), new Promise(r => setTimeout(r, 4000))]);
   }
   if (!S.lang && S.onboarded) S.lang = guessLang() || "en";
   ob.step = S.lang ? 0 : -1;
