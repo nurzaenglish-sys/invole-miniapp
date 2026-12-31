@@ -28,6 +28,7 @@ export const CLASS_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS ort_results (user_id INTEGER, score INTEGER, total INTEGER, ts INTEGER)`,
   `CREATE TABLE IF NOT EXISTS ort_q (i INTEGER PRIMARY KEY, data TEXT)`,
   `CREATE TABLE IF NOT EXISTS verbs (n INTEGER PRIMARY KEY, level TEXT, data TEXT)`,
+  `CREATE TABLE IF NOT EXISTS subs (user_id INTEGER, chat_id INTEGER, unit_id TEXT, kind TEXT, name TEXT, ts INTEGER, PRIMARY KEY (user_id, chat_id, unit_id, kind))`,
   `CREATE TABLE IF NOT EXISTS workbook (n INTEGER PRIMARY KEY, data TEXT)`,
 ];
 
@@ -172,13 +173,13 @@ async function postPart(env, tg, D, g, u, part, link) {
     if (u.speaking_part3?.length) txt += "\n<b>Part 3 · Discussion</b>\n" + u.speaking_part3.map((q, i) => `${i + 1}) ${esc(q)}`).join("\n") + "\n";
     if (u.ideas?.length) txt += "\n<b>Полезные фразы</b>\n" + u.ideas.slice(0, 12).map(esc).join(" · ") + "\n";
     if (u.model?.length) txt += "\n<b>Пример ответа</b> (нажмите, чтобы открыть):\n<tg-spoiler>" + u.model.map(esc).join("\n") + "</tg-spoiler>\n";
-    txt += "\n🎙 Запишите ответ голосовым сообщением в эту тему: 1) BEFORE — сразу, 2) AFTER — после примера.";
+    txt += "\n📌 <b>Задание</b>: ответьте на вопросы <b>голосовым сообщением</b> (1–2 минуты) прямо в этой теме до следующего урока.\n1) Сначала запишите ответ сам(а). 2) Откройте пример, запишите ответ ещё раз — лучше.\n✅ Бот отметит ваш ответ 👍 и покажет его учителю в отчёте.";
     return send(env, tg, g, "speaking", txt);
   }
   if (part === "writing") {
     let txt = head(u, "✍️ Writing") + "\n\n" + (u.writing ? esc(u.writing) : "Напишите 5–7 предложений по теме урока, используя его грамматику.");
     if (u.fun?.length) txt += "\n\n<b>Fun Time · Собери предложение</b>\n" + u.fun.map((f, i) => `${i + 1}) ${esc(f.q)}${f.a ? `  → <tg-spoiler>${esc(f.a)}</tg-spoiler>` : ""}`).join("\n");
-    txt += "\n\n📝 Пришлите текст ответом в эту тему — учитель проверит.";
+    txt += "\n\n📌 <b>Задание</b>: напишите текст (A1–A2: 5–7 предложений, B1+: 80–150 слов) и отправьте его <b>сообщением в эту тему</b> до следующего урока. Используйте грамматику урока.\n✅ Бот отметит ваш текст 👍, учитель проверит и ответит.";
     return send(env, tg, g, "writing", txt);
   }
 }
@@ -209,6 +210,11 @@ export async function postNextInner(env, tg, D, g) {
   const u = await unit(D, cur.id), part = PARTS[g.part % PARTS.length];
   await postPart(env, tg, D, g, u, part, link);
   await a1Extra(env, tg, D, g, u, part);
+  // a new unit has started: send the teacher the results of the finished one
+  if (part === "lessons" && cur.n > 1 && g.teacher_id) {
+    const prevG = { ...g, unit: cur.n, part: 0 };
+    await tg(env, "sendMessage", { chat_id: g.teacher_id, parse_mode: "HTML", text: "🗓 <b>Неделя закончилась — итоги учеников</b>\n\n" + await report(D, prevG) });
+  }
   if (["B1", "B2"].includes(g.level) && ["listening", "writing"].includes(part)) await verbOfDay(env, tg, D, g, "listening");
   const nextPart = (g.part + 1) % PARTS.length, nextUnit = nextPart === 0 ? cur.n + 1 : cur.n;
   await D.prepare("UPDATE groups SET unit=?, part=? WHERE chat_id=?").bind(nextUnit, nextPart, g.chat_id).run();
@@ -352,10 +358,33 @@ const HELP = `<b>Команды учителя</b> (в группе)
 /status — что дальше по расписанию
 /report — отчёт по ДЗ и опросам (придёт вам в личку)`;
 
+// the unit whose parts are being published now (the last posted part belongs to it)
+async function currentUnitId(D, g) {
+  const units = await levelUnits(D, g.level);
+  const n = g.part === 0 ? g.unit - 1 : g.unit;
+  return (units.filter(u => u.n <= n).pop() || {}).id || null;
+}
+async function recordSubmission(env, tg, D, m) {
+  if (!m.from || m.from.is_bot || !m.message_thread_id) return false;
+  const g = await D.prepare("SELECT * FROM groups WHERE chat_id=?").bind(m.chat.id).first();
+  if (!g || g.level === "ORT") return false;
+  const topics = JSON.parse(g.topics || "{}");
+  const words = (m.text || m.caption || "").trim().split(/\s+/).filter(Boolean).length;
+  let kind = null;
+  if (m.message_thread_id === topics.speaking && (m.voice || m.video_note || m.audio || m.video)) kind = "speaking";
+  else if (m.message_thread_id === topics.writing && words >= 15) kind = "writing";
+  if (!kind) return false;
+  const unitId = await currentUnitId(D, g);
+  if (!unitId) return false;
+  const name = [m.from.first_name, m.from.last_name].filter(Boolean).join(" ") || "student";
+  await D.prepare("INSERT OR REPLACE INTO subs (user_id, chat_id, unit_id, kind, name, ts) VALUES (?, ?, ?, ?, ?, ?)").bind(m.from.id, m.chat.id, unitId, kind, name, nowS()).run();
+  await tg(env, "setMessageReaction", { chat_id: m.chat.id, message_id: m.message_id, reaction: [{ type: "emoji", emoji: "👍" }] });
+  return true;
+}
 export async function onGroupMessage(env, tg, D, m, origin) {
   const text = (m.text || "").trim(), chatId = m.chat.id, uid = m.from?.id;
   const cmd = text.match(/^\/(\w+)(?:@\w+)?\s*(.*)$/);
-  if (!cmd) return;
+  if (!cmd) { await recordSubmission(env, tg, D, m); return; }
   const [, c, arg] = cmd;
   const reply = (t, extra = {}) => tg(env, "sendMessage", { chat_id: chatId, ...(m.message_thread_id && m.is_topic_message ? { message_thread_id: m.message_thread_id } : {}), text: t, parse_mode: "HTML", ...extra });
   if (c === "help" || c === "start") return reply(HELP);
@@ -418,8 +447,12 @@ async function report(D, g) {
     const hw = (await D.prepare("SELECT us.name, h.score, h.total FROM hw h JOIN users us ON us.id=h.user_id WHERE h.unit_id=? ORDER BY h.score DESC").bind(u.id).all()).results;
     const pv = (await D.prepare(`SELECT us.name, COUNT(*) n, SUM(v.ok) ok FROM poll_votes v JOIN polls p ON p.poll_id=v.poll_id JOIN users us ON us.id=v.user_id
       WHERE p.unit_id=? AND p.chat_id=? GROUP BY v.user_id`).bind(u.id, g.chat_id).all()).results;
+    const sb = (await D.prepare("SELECT kind, name FROM subs WHERE unit_id=? AND chat_id=? ORDER BY ts").bind(u.id, g.chat_id).all()).results;
+    const sk = sb.filter(x => x.kind === "speaking").map(x => esc(x.name)), wr = sb.filter(x => x.kind === "writing").map(x => esc(x.name));
     out += `\n\n<b>Unit ${u.n}: ${esc(u.title)}</b>\nДЗ сдали: ${hw.length}\n` + hw.map(h => `• ${esc(h.name)} — ${h.score}/${h.total}`).join("\n") +
-      (pv.length ? `\nОпросы:\n` + pv.map(p => `• ${esc(p.name)} — ${p.ok}/${p.n}`).join("\n") : "");
+      (pv.length ? `\nОпросы:\n` + pv.map(p => `• ${esc(p.name)} — ${p.ok}/${p.n}`).join("\n") : "") +
+      `\n🗣 Speaking (голосовые): ${sk.length}${sk.length ? " — " + sk.join(", ") : ""}` +
+      `\n✍️ Writing (тексты): ${wr.length}${wr.length ? " — " + wr.join(", ") : ""}`;
   }
   return units.length ? out : out + "\n\nУроки ещё не публиковались.";
 }
